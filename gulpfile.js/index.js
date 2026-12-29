@@ -1,6 +1,8 @@
 const gulp = require('gulp');
 const $ = require('gulp-load-plugins')({ lazy: false });
 const autoprefixer = require('autoprefixer');
+// node-sass 已停止維護，改用官方 sass（dart-sass）
+const gulpSass = require('gulp-sass')(require('sass'));
 const minimist = require('minimist');
 const browserSync = require('browser-sync').create();
 const { envOptions } = require('./envOptions');
@@ -42,10 +44,10 @@ function sass() {
   ];
   return gulp.src(envOptions.style.src) 
     .pipe($.sourcemaps.init())
-    .pipe($.sass({
+    .pipe(gulpSass({
       outputStyle: envOptions.style.outputStyle,
       includePaths: envOptions.style.includePaths,
-    }).on('error', $.sass.logError))
+    }).on('error', gulpSass.logError))
     .pipe($.postcss(plugins))
     .pipe($.sourcemaps.write('.'))
     .pipe(gulp.dest(envOptions.style.path))

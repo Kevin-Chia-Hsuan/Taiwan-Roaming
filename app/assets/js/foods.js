@@ -246,10 +246,7 @@ if (foodsPages) {
       );
     } else if (foodsCity === 'All' && foodsClassifications === 'All') {
       // 呼叫 API 服務，取得全部縣市、全部分類之觀光美食資料
-      axios.get(allUrl,
-        {
-          headers: GetAuthorizationHeader(),
-        }).then((res) => {
+      tdxGet(allUrl).then((res) => {
           // console.log(res.data);
           foodData = res.data;
           renderFoodsPage(1);
@@ -259,10 +256,7 @@ if (foodsPages) {
         });
     } else if (foodsCity !== 'All' && foodsClassifications !== 'All') {
       // 呼叫 API 服務，取得指定縣市、指定分類之觀光美食資料
-    axios.get(bothUrl,
-      {
-        headers: GetAuthorizationHeader(),
-      }).then((res) => {
+    tdxGet(bothUrl).then((res) => {
         // console.log(res.data);
         foodData = res.data;
         renderFoodsPage(1);
@@ -272,10 +266,7 @@ if (foodsPages) {
       });
     } else if (foodsCity === 'All' && foodsClassifications !== 'All') {
       // 呼叫 API 服務，取得全部縣市、指定分類之觀光美食資料
-    axios.get(classUrl,
-      {
-        headers: GetAuthorizationHeader(),
-      }).then((res) => {
+    tdxGet(classUrl).then((res) => {
         // console.log(res.data);
         foodData = res.data;
         renderFoodsPage(1);
@@ -285,10 +276,7 @@ if (foodsPages) {
       });
     } else {
       // 呼叫 API 服務，取得指定縣市、未指定分類之觀光美食資料
-      axios.get(cityUrl,
-        {
-          headers: GetAuthorizationHeader(),
-        }).then((res) => {
+      tdxGet(cityUrl).then((res) => {
           // console.log(res.data);
           foodData = res.data;
           renderFoodsPage(1);
@@ -311,7 +299,7 @@ if (foodsPages) {
       } else {
         const url = `https://tdx.transportdata.tw/api/basic/v2/Tourism/Restaurant?$filter=contains(RestaurantName,'${keyword}')&$format=JSON`;
       // console.log(keyword);
-      axios.get(url)
+      tdxGet(url)
       .then((res) => {
         foodData = res.data;
         // console.log(thisData);
@@ -329,12 +317,7 @@ if (foodsPages) {
 // 取得分頁預設美食資料
 function getDefaultFoodsList() {
   const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Restaurant?%24filter=Picture%2FPictureUrl1%20ne%20null&%24top=120&%24format=JSON';
-  axios.get(
-    url,
-    {
-      headers: GetAuthorizationHeader(),
-    },
-    ).then((res) => {
+  tdxGet(url).then((res) => {
       foodData = res.data;
       renderFoodsPage(1);
     })

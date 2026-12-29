@@ -164,12 +164,7 @@ function renderTourList(data) {
 // 取得預設景點資料
 function getIndexTourList() {
   const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/ScenicSpot/Taipei?$filter=contains(Class1,%27%E9%81%8A%E6%86%A9%E9%A1%9E%27)&$top=6&$skip=9&$format=JSON';
-  axios.get(
-    url,
-    {
-      headers: GetAuthorizationHeader(),
-    },
-    ).then((res) => {
+  tdxGet(url).then((res) => {
       tourData = res.data;
       renderTourList(tourData);
       // console.log(tourData);
@@ -298,12 +293,7 @@ function renderFoodList(data) {
 // 取得預設美食資料
 function getIndexFoodList() {
   const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Restaurant?%24filter=Picture%2FPictureUrl1%20ne%20null&%24orderby=Description&%24top=6&%24skip=205&%24format=JSON';
-  axios.get(
-    url,
-    {
-      headers: GetAuthorizationHeader(),
-    },
-    ).then((res) => {
+  tdxGet(url).then((res) => {
       foodData = res.data;
       renderFoodList(foodData);
       // console.log(foodData);
@@ -411,12 +401,7 @@ function renderRoomList(data) {
 // 取得預設景點資料
 function getIndexRoomList() {
   const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Hotel?%24filter=contains%28Class%2C%27%E5%9C%8B%E9%9A%9B%E8%A7%80%E5%85%89%E6%97%85%E9%A4%A8%27%29&%24orderby=HotelID&%24top=6&%24format=JSON';
-  axios.get(
-    url,
-    {
-      headers: GetAuthorizationHeader(),
-    },
-    ).then((res) => {
+  tdxGet(url).then((res) => {
       roomData = res.data;
       renderRoomList(roomData);
       // console.log(roomData);
@@ -548,12 +533,7 @@ function renderActivityList(data) {
 // 取得預設活動資料
 function getIndexActivityList() {
   const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity?%24filter=Picture%2FPictureUrl1%20ne%20null&%24format=JSON';
-  axios.get(
-    url,
-    {
-      headers: GetAuthorizationHeader(),
-    },
-    ).then((res) => {
+  tdxGet(url).then((res) => {
       activityData = res.data;
       renderActivityList(activityData);
       // console.log(activityData);
@@ -639,9 +619,6 @@ ActivitiesSpotModal.addEventListener('show.bs.modal', (e) => {
 
 // ------ 初始化
 function init() {
-  // 呼叫取得token函式
-  // GetAuthorizationHeader();
-
   // 呼叫取得預設觀光景點資料
   getIndexTourList();
   // 呼叫取得預設觀光美食資料

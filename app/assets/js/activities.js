@@ -283,7 +283,7 @@ if (activitiesPages) {
       } else {
         const url = `https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity?$filter=contains(ActivityName,'${keyword}')&$format=JSON`;
       // console.log(keyword);
-      axios.get(url)
+      tdxGet(url)
       .then((res) => {
         activityData = res.data;
         // console.log(activityData);
@@ -307,10 +307,7 @@ if (activitiesPages) {
     const allUrl = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity?%24format=JSON';
     const cityUrl = `https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity/${city}?%24format=JSON`;
     if (city === 'All') {
-      axios.get(allUrl,
-        {
-          headers: GetAuthorizationHeader(),
-        }).then((res) => {
+      tdxGet(allUrl).then((res) => {
           // console.log(res.data);
           activityData = res.data;
           // activityFilterData = [];
@@ -321,10 +318,7 @@ if (activitiesPages) {
           console.log(error);
         });
     } else {
-      axios.get(cityUrl,
-      {
-        headers: GetAuthorizationHeader(),
-      }).then((res) => {
+      tdxGet(cityUrl).then((res) => {
         // console.log(res.data);
         activityData = res.data;
         // activityFilterData = [];
@@ -337,3 +331,35 @@ if (activitiesPages) {
     }
   });
 }
+
+// 取得分頁預設觀光活動資料（一進頁面就載入，與景點／美食／旅宿頁一致）
+function getDefaultActivitiesList() {
+  // TDX 新版不支援用日期篩選（會回 500），但支援用日期排序：
+  // 依「結束日期由新到舊」抓 500 筆，還沒結束的活動都會在最前面
+  const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity?%24filter=Picture%2FPictureUrl1%20ne%20null&%24orderby=EndTime%20desc&%24top=500&%24format=JSON';
+  tdxGet(url).then((res) => {
+    // 只顯示還沒結束的活動；如果全部都結束了，就全部顯示，避免畫面空白
+    // 排序：①還沒開始的，最近要開始的排前面 ②已經在進行中的放後面，快結束的排前面
+    const now = Date.now();
+    const notEnded = res.data.filter((item) => !item.EndTime || Date.parse(item.EndTime) >= now);
+    const notStarted = notEnded
+      .filter((item) => Date.parse(item.StartTime) >= now)
+      .sort((a, b) => Date.parse(a.StartTime) - Date.parse(b.StartTime));
+    const ongoing = notEnded
+      .filter((item) => !(Date.parse(item.StartTime) >= now))
+      .sort((a, b) => Date.parse(a.EndTime) - Date.parse(b.EndTime));
+    const sorted = notStarted.concat(ongoing);
+    activityData = sorted.length ? sorted : res.data;
+    renderActivitiesFilter(activityData);
+  }).catch((error) => {
+    console.log(error);
+  });
+}
+
+function initActivities() {
+  if (activitiesList) {
+    getDefaultActivitiesList();
+  }
+}
+
+initActivities();

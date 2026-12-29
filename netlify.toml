@@ -1,0 +1,18 @@
+# Netlify 部署設定
+[build]
+  # 用 gulp 編譯網站（SCSS、JS、HTML 版型）
+  command = "npm run build"
+  # 編譯結果的資料夾
+  publish = "dist"
+  # TDX 代理程式（藏金鑰用）
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# 本機測試用：netlify dev 會先啟動 gulp 開發伺服器，再把 /api/tdx 接到代理程式
+[dev]
+  framework = "#custom"
+  command = "npx gulp"
+  targetPort = 8080
+  port = 8888
