@@ -48,7 +48,7 @@ function renderRoomsList(data) {
     data.forEach((item) => {
       // console.log(item);
 
-      // 若API有提供圖片網址，但圖片網址失效時，使用 onerror="this.src='https://live.staticflickr.com/65535/52604011765_6050fc5f05_o.jpg'" 替代
+      // 若API有提供圖片網址，但圖片網址失效時，使用 onerror="this.src='./assets/images/404.jpg'" 替代
       // if (JSON.stringify(item.Picture) === '{}') {
       //   return;
       // }
@@ -58,7 +58,7 @@ function renderRoomsList(data) {
           <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#roomScenicSpotModal"
             data-bs-whatever="${item.HotelID}">
             <img src="${item.Picture.PictureUrl1}"
-              onerror="this.src='https://live.staticflickr.com/65535/52604011765_6050fc5f05_o.jpg';this.onerror = null"
+              onerror="this.src='./assets/images/404.jpg';this.onerror = null"
               class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
           </a>
           <div class="card-body">
