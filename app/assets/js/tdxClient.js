@@ -42,6 +42,58 @@ function tdxRequest(url, retryCount) {
   });
 }
 
+// 畫面下方的提示文字；傳空字串就是收起來
+function tdxShowNotice(text) {
+  let notice = document.querySelector('.tdx-notice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.className = 'tdx-notice';
+    notice.setAttribute('role', 'status');
+    document.body.appendChild(notice);
+  }
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+
+// 追蹤請求：等超過 1 秒顯示「載入中」，全部結束後收起；有失敗就提示 8 秒
+function tdxTrack(promise) {
+  const state = window.tdxNoticeState || { pending: 0, error: '' };
+  window.tdxNoticeState = state;
+
+  if (state.pending === 0) {
+    clearTimeout(state.timer);
+    state.error = '';
+    tdxShowNotice('');
+    state.timer = setTimeout(() => tdxShowNotice('資料載入中，請稍候…'), 1000);
+  }
+  state.pending += 1;
+
+  const finish = () => {
+    state.pending -= 1;
+    if (state.pending > 0) return;
+    clearTimeout(state.timer);
+    tdxShowNotice(state.error);
+    if (state.error) state.timer = setTimeout(() => tdxShowNotice(''), 8000);
+  };
+
+  return promise.then((res) => {
+    finish();
+    return res;
+  }, (err) => {
+    const status = err.response && err.response.status;
+    state.error = status === 429
+      ? '目前查詢人數較多，請稍後再試'
+      : '資料載入失敗，請稍後再試';
+    finish();
+    throw err;
+  });
+}
+
+// 代理回傳的是備用舊資料嗎？是的話不存進瀏覽器快取，下次才拿得到新資料
+function tdxIsStale(res) {
+  return Boolean(res.headers && res.headers['x-tdx-stale']);
+}
+
 // 快取：同一個查詢 1 小時內直接用存起來的資料，不重複打 API（省額度）
 function tdxCacheKey(url) {
   return `tdxCache:${url}`;
@@ -81,14 +133,14 @@ function tdxGet(oldUrl) {
   if (cached) return Promise.resolve({ data: convert(cached), status: 200, fromCache: true });
 
   if (translated.clientImageFilter) {
-    return tdxFetchWithImages(translated).then((items) => {
-      tdxWriteCache(url, items);
+    return tdxTrack(tdxFetchWithImages(translated)).then(({ items, stale }) => {
+      if (!stale) tdxWriteCache(url, items);
       return { data: convert(items), status: 200 };
     });
   }
 
-  return tdxEnqueue(() => tdxRequest(url)).then((res) => {
-    tdxWriteCache(url, res.data);
+  return tdxTrack(tdxEnqueue(() => tdxRequest(url))).then((res) => {
+    if (!tdxIsStale(res)) tdxWriteCache(url, res.data);
     return { ...res, data: convert(res.data) };
   });
 }
@@ -101,16 +153,18 @@ function tdxFetchWithImages(translated) {
   const need = translated.top ? translated.skip + translated.top : Infinity;
   const joiner = translated.url.includes('?') ? '&' : '?';
   const collected = [];
+  let stale = false;
 
   const fetchPage = (page) => tdxEnqueue(() => tdxRequest(
     `${translated.url}${joiner}$top=${pageSize}&$skip=${page * pageSize}`,
   )).then((res) => {
+    if (tdxIsStale(res)) stale = true;
     const list = (res.data && res.data.value) || [];
     list.forEach((item) => {
       if (item.Images && item.Images.length) collected.push(item);
     });
     const isLastPage = list.length < pageSize;
-    if (collected.length >= need || isLastPage || page + 1 >= maxPages) return collected;
+    if (collected.length >= need || isLastPage || page + 1 >= maxPages) return { items: collected, stale };
     return fetchPage(page + 1);
   });
 

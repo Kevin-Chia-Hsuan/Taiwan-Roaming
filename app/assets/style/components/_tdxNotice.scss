@@ -1,0 +1,20 @@
+// 資料載入中／載入失敗的提示（由 tdxClient.js 產生）
+.tdx-notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1080;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 24px;
+  color: #fff;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 24px;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+}

@@ -619,14 +619,15 @@ ActivitiesSpotModal.addEventListener('show.bs.modal', (e) => {
 
 // ------ 初始化
 function init() {
+  // 這 4 份是首頁專用；分頁沒有對應的列表就不抓，避免用光 TDX 每分鐘 5 次的額度
   // 呼叫取得預設觀光景點資料
-  getIndexTourList();
+  if (tourList) getIndexTourList();
   // 呼叫取得預設觀光美食資料
-  getIndexFoodList();
+  if (foodList) getIndexFoodList();
   // 呼叫取得預設觀光旅宿資料
-  getIndexRoomList();
+  if (roomList) getIndexRoomList();
   // 呼叫取得預設觀光活動資料
-  getIndexActivityList();
+  if (activityList) getIndexActivityList();
 
   AOS.init();
 }
