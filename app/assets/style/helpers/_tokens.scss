@@ -1,0 +1,16 @@
+// 改版配色與尺寸（2027-01）
+$ink: #1c2622;
+$muted: #56625d;
+$brand: #0c7f60;
+$brand-dark: #09654c;
+$tint: #edf3ef;
+$deep: #12352a;
+$line: #dde4e0;
+$focus: #f2b632;
+$radius: 4px;
+
+@mixin narrow {
+  @media (max-width: 760px) {
+    @content;
+  }
+}

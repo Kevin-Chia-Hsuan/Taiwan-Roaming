@@ -1,20 +1,52 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
 body {
-  line-height: 1.5;
+  color: $ink;
+  line-height: 1.7;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
 }
-// 響應式圖片設定
 img {
-  vertical-align: middle;
+  display: block;
   max-width: 100%;
-  height: auto;
-  // 圖片不變形
-  object-fit: cover;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 a {
-  display: block;
+  color: inherit;
   text-decoration: none;
+  &:hover {
+    color: inherit;
+  }
+}
+:focus-visible {
+  outline: 3px solid $focus;
+  outline-offset: 3px;
+}
+.wrap {
+  width: min(1160px, 100% - 48px);
+  margin-inline: auto;
+  @include narrow {
+    width: calc(100% - 36px);
+  }
+}
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 16px;
+  background: #fff;
+  transform: translateY(-200%);
+  &:focus {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

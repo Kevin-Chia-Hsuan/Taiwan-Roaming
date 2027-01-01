@@ -67,10 +67,10 @@ $colors: (
 // scss-docs-end colors-map
 
 // scss-docs-start theme-color-variables
-$primary: #10ac84; // $blue !default;
+$primary: #0c7f60;
 $secondary: #707070 !default;
 $tertiary: #f1f2f6 !default;
-$success: #6fb9a5 !default;
+$success: #0c7f60 !default;
 $info: #fdfdfd !default;
 $warning: #bc6262 !default;
 $danger: #ff5747 !default;
@@ -448,7 +448,7 @@ $aspect-ratios: (
 
 // scss-docs-start font-variables
 // stylelint-disable value-keyword-case
-$font-family-sans-serif: 'Roboto', 'Noto Sans TC', system-ui, -apple-system,
+$font-family-sans-serif: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system,
   'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans',
   sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
   'Noto Color Emoji' !default;

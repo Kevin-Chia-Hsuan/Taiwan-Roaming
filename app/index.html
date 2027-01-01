@@ -1,439 +1,60 @@
 ---
-title: 漫遊台灣·Tai Roaming
+title: 漫遊台灣｜探索台灣的每一個角落
+description: 找景點、挑旅宿，看看最近哪裡有活動。
 layout: ./app/layout.ejs
 engine: ejs
 current: index
 ---
 
-<section>
-  <div class="banner">
-    <div class="container h-100">
-      <div class="row align-content-center h-100">
-        <div class="d-flex flex-column justify-content-center" data-aos="zoom-in-down" data-aos-duration="1500">
-          <h2 class="text-3xl text-md-xl text-sm-lg text-light mb-2 mb-md-4">探索台灣的每一個角落</h2>
-          <p class="text-lg text-md-m text-sm-s text-light mb-2 mb-md-4">我們整理了台灣的景點及活動，讓您能更了解台灣</p>
-        </div>
-        <div class="d-flex justify-content-md-end mt-6 mt-md-8" data-aos="zoom-in-up" data-aos-duration="1500">
-          <div class="w-lg-25 w-md-50 w-75">
-            <h5 class="text-m text-sm-s text-light pb-2 pb-md-4 border-bottom">關於漫遊台灣 · Tai Roaming</h5>
-            <p class="text-s text-sm-xs text-light pt-2 pt-md-4">漫遊台灣·Tai Roaming 網站為參與 THE F2E
-              精神時光屋活動主題「台灣旅遊景點導覽」之非商用設計面試作品，「觀光資訊」之部份資料，取自「中華民國交通部
-              TDX」，其他網站相關之文字、圖片均屬來源作者所有。</p>
-          </div>
-        </div>
-      </div>
+<div class="hero">
+  <div class="hero-photo"><img src="./assets/images/hero.jpg" alt="山稜線上的公路"></div>
+  <div class="wrap">
+    <h1>探索台灣的<br>每一個角落</h1>
+    <p>找景點、挑旅宿，看看最近哪裡有活動。</p>
+  </div>
+</div>
+
+<div class="wrap search-overlap">
+  <form class="search-bar" id="homeSearch" action="tours.html">
+    <div><label class="visually-hidden" for="homeQ">關鍵字</label><input id="homeQ" name="q" type="search" placeholder="想去哪裡？例如：阿里山"></div>
+    <div><label class="visually-hidden" for="homeCity">縣市</label><select id="homeCity" name="city" data-cities></select></div>
+    <div><label class="visually-hidden" for="homeType">類型</label><select id="homeType">
+      <option value="tours">景點</option>
+      <option value="foods">美食</option>
+      <option value="rooms">旅宿</option>
+      <option value="activities">活動</option>
+    </select></div>
+    <button type="submit">搜尋</button>
+  </form>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>推薦景點</h2>
+      <div class="region-tabs" id="regionTabs" role="group" aria-label="依地區篩選"></div>
     </div>
+    <div class="mosaic" id="homeTours"></div>
+    <p class="section-more"><a class="more-link" href="tours.html">看全部景點</a></p>
   </div>
 </section>
 
-<section>
-  <div class="bg-light py-9 py-md-11 py-lg-13">
-    <div class="container-fluid">
-      <div class="row">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
-          <li class="col-4 nav-item" role="presentation">
-            <button class="nav-link w-100 active" id="tour-tab" data-bs-toggle="tab" data-bs-target="#tour"
-              type="button" role="tab" aria-controls="tour" aria-selected="true">
-              <div class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-xl me-md-2">
-                  terrain
-                </span>
-                <p class="text-sm-s text-md-lg text-xl">熱門景點</p>
-              </div>
-            </button>
-          </li>
-          <li class="col-4 nav-item" role="presentation">
-            <button class="nav-link w-100" id="food-tab" data-bs-toggle="tab" data-bs-target="#food" type="button"
-              role="tab" aria-controls="food" aria-selected="false">
-              <div class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-xl me-md-2">
-                  restaurant
-                </span>
-                <p class="text-sm-s text-md-lg text-xl">熱門美食</p>
-              </div>
-            </button>
-          </li>
-          <li class="col-4 nav-item" role="presentation">
-            <button class="nav-link w-100" id="room-tab" data-bs-toggle="tab" data-bs-target="#room" type="button"
-              role="tab" aria-controls="room" aria-selected="false">
-              <div class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-xl me-md-2">
-                  home
-                </span>
-                <p class="text-sm-s text-md-lg text-xl">熱門旅宿</p>
-              </div>
-            </button>
-          </li>
-        </ul>
-        <div class="tab-content" id="myTabContent">
-          <div class="tab-pane fade show active" id="tour" role="tabpanel" aria-labelledby="tour-tab">
-            <ul class="row tour-list list-unstyled m-0 py-8">
-              <!-- JS 動態產生景點資料 -->
-              <li class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-                  error_outline
-                </span>
-                <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-                </p>
-              </li>
-            </ul>
-            <div class="d-flex justify-content-center">
-              <a href="tours.html" class="btn btn-primary text-sm-s text-md-lg text-xl text-light w-50">
-                更多景點資料
-              </a>
-            </div>
-          </div>
-          <div class="tab-pane fade" id="food" role="tabpanel" aria-labelledby="food-tab">
-            <ul class="row food-list list-unstyled m-0 py-8">
-              <!-- JS 動態產生美食資料 -->
-              <li class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-                  error_outline
-                </span>
-                <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-                </p>
-              </li>
-              <!-- <li class="col-md-6 col-lg-4 d-flex flex-column">
-                <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-                  <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#tourScenicSpotModal"
-                    data-bs-whatever="${item.RestaurantID}">
-                    <img src="${item.Picture.PictureUrl1}"
-                      onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-                      class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-                  </a>
-                  <div class="card-body">
-                    <h4 class="text-sm-m text-lg text-warning">${item.RestaurantName}</h4>
-                    <p class="text-s text-success mt-2">開放時間：${item.OpenTime}</p>
-                    <p class="text-s text-success mt-2">所在地址：${item.Address}</p>
-                    <p class="text-s text-success mt-2">連絡電話：${item.Phone}</p>
-                  </div>
-                </div>
-              </li> -->
-            </ul>
-            <div class="d-flex justify-content-center">
-              <a href="foods.html" class="btn btn-primary text-sm-s text-md-lg text-xl text-light w-50">
-                更多美食資料
-              </a>
-            </div>
-          </div>
-          <div class="tab-pane fade" id="room" role="tabpanel" aria-labelledby="room-tab">
-            <ul class="row room-list list-unstyled m-0 py-8">
-              <!-- JS 動態產生旅宿資料 -->
-              <li class="d-flex justify-content-center align-items-center">
-                <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-                  error_outline
-                </span>
-                <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-                </p>
-              </li>
-              <!-- <li class="col-md-6 col-lg-4 d-flex flex-column">
-                <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-                  <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#roomScenicSpotModal"
-                    data-bs-whatever="${item.HotelID}">
-                    <img src="${item.Picture.PictureUrl1}"
-                      onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-                      class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-                  </a>
-                  <div class="card-body">
-                    <h4 class="text-sm-m text-lg text-warning">${item.HotelName}</h4>
-                    <p class="text-s text-success mt-2">所在地址：${item.Address}</p>
-                    <p class="text-s text-success mt-2">連絡電話：${item.Phone}</p>
-                  </div>
-                </div>
-              </li> -->
-            </ul>
-            <div class="d-flex justify-content-center">
-              <a href="rooms.html" class="btn btn-primary text-sm-s text-md-lg text-xl text-light w-50">
-                更多旅宿資料
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+<section class="section section-tint">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>近期活動</h2>
+      <a class="more-link" href="activities.html">看全部活動</a>
     </div>
+    <div class="events" id="homeEvents" aria-live="polite"><p class="events-note">活動資料載入中…</p></div>
   </div>
+</section>
 
-
-  <!-- Swiper -->
-  <div class="swiper mySwiper bg-tertiary py-9 py-md-11 py-lg-13" id="comment-swiper">
-    <div class="container pb-7 pb-md-9 pb-lg-11">
-      <h3 class="text-primary text-sm-lg text-2xl">近期熱門活動</h3>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>找個地方住</h2>
+      <a class="more-link" href="rooms.html">看全部旅宿</a>
     </div>
-    <ul class="swiper-wrapper activity-list list-unstyled m-0">
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華1</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華2</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華3</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華4</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華5</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華6</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華7</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華8</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-      <li class="swiper-slide">
-        <div class="container">
-          <div class="card flex-lg-row-reverse border-0">
-            <img src="https://www.taiwan.net.tw/att/event/e7d96932-6633-4a2c-b724-c1ad89893c19.jpg" class="card-img-top"
-              alt="...">
-            <div class="card-body bg-tertiary text-start">
-              <h4 class="card-title text-sm-m text-xl text-primary mb-6">2021日月潭花火音樂嘉年華9</h4>
-              <div class="card-text">
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    calendar_month
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    2021/10/30 - 2021/11/13
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mb-4">
-                  <span class="material-icons text-secondary me-4">
-                    place
-                  </span>
-                  <p class="text-sm-s text-m text-secondary">
-                    南投縣 魚池鄉, 水社碼頭
-                  </p>
-                </div>
-              </div>
-              <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50">了解更多</a>
-            </div>
-          </div>
-        </div>
-      </li>
-    </ul>
-    <div class="swiper-button-next text-primary me-3 me-lg-8"></div>
-    <div class="swiper-button-prev text-primary me-3 ms-lg-8"></div>
-    <div class="swiper-pagination position-static pt-9 pt-md-11 pt-lg-13"></div>
+    <div class="hotels" id="homeHotels"></div>
   </div>
-
 </section>

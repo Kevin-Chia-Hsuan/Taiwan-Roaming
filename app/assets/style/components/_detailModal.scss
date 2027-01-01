@@ -1,0 +1,66 @@
+#detailModal {
+  .modal-content {
+    border: 0;
+    border-radius: $radius;
+  }
+  .modal-header {
+    gap: 16px;
+    padding: 20px 28px;
+    border-color: $line;
+  }
+  .modal-body {
+    padding: 28px;
+  }
+  .photo {
+    margin-bottom: 24px;
+  }
+  .photo img {
+    height: auto;
+    max-height: 440px;
+  }
+  .photo-empty {
+    display: none;
+  }
+  @include narrow {
+    .modal-header,
+    .modal-body {
+      padding: 18px;
+    }
+  }
+}
+.detail-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.35;
+  @include narrow {
+    font-size: 22px;
+  }
+}
+.detail-list {
+  margin: 0;
+  > div {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    padding: 6px 0;
+  }
+  dt {
+    color: $muted;
+    font-weight: 400;
+  }
+  dd {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  a {
+    color: $brand;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.detail-desc {
+  max-width: 42em;
+  margin-top: 20px;
+  line-height: 1.9;
+  white-space: pre-line;
+}

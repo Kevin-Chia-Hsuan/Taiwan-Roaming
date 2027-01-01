@@ -1,8 +1,21 @@
-.footer-icon {
-  width: 28px;
-  height: 28px;
-  transition: all 0.5s;
-  &:hover {
-    transform: scale(1.2);
+.site-footer {
+  padding: 44px 0;
+  color: #c6d8d0;
+  font-size: 14px;
+  background: $deep;
+  .wrap {
+    display: flex;
+    gap: 40px;
+    justify-content: space-between;
+    @include narrow {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+  p:first-child {
+    max-width: 62ch;
+  }
+  p:last-child {
+    white-space: nowrap;
   }
 }

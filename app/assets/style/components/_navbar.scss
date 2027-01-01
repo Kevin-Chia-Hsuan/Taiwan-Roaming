@@ -1,33 +1,53 @@
-// .navbar {
-//   a:hover {
-//     color: $success !important;
-//   }
-// }
-.nav-logo {
-  background-image: url(../images/logo.png);
-  @include pad {
-    background-image: url(../images/logo-mobile.png);
+.site-header {
+  border-bottom: 1px solid $line;
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 0;
   }
-  @include background-type;
-  @include size(360px, 100%);
-  @include pad {
-    @include size(240px, 40px);
+  // 首頁的選單疊在大圖上，改用白色
+  .page-index & {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    color: #fff;
+    border: 0;
+    img {
+      filter: brightness(0) invert(1);
+    }
   }
 }
-.navbar {
-  position: relative;
+.site-logo img {
+  width: 220px;
+  height: auto;
+  @include narrow {
+    width: 180px;
+  }
 }
-// 取消BS5手機版選單推擠，改為覆蓋在頁面上
-// .navbar-nav {
-//   @include pad {
-//     position: absolute;
-//     background: $primary;
-//     width: 100%;
-//     z-index: 10;
-//     left: 0;
-//     top: 55px;
-//   }
-// }
-.navbar-toggler {
-  border: none;
+.site-nav {
+  display: flex;
+  gap: 28px;
+  white-space: nowrap;
+  a {
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    &:hover,
+    &[aria-current] {
+      border-color: currentColor;
+    }
+  }
+  .site-header:not(.page-index *) & a:hover,
+  .site-header:not(.page-index *) & [aria-current] {
+    color: $brand;
+  }
+  @include narrow {
+    gap: 14px;
+    width: 100%;
+    overflow-x: auto;
+    font-size: 15px;
+    scrollbar-width: none;
+  }
 }

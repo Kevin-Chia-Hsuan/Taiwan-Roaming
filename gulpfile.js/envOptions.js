@@ -48,7 +48,6 @@ let envOptions = {
   },
   vendors: {
     src: [
-      `${nodePath}/jquery/dist/jquery.slim.min.js`,
       `${nodePath}/bootstrap/dist/js/bootstrap.bundle.min.js`, // 已包含 popper.js
     ],
     concat: 'vendors.js',

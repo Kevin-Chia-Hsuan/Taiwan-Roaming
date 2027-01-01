@@ -1,635 +1,200 @@
-/* global axios */
-/* global Swal */
+// 全站共用：文字處理、卡片、詳情視窗、縣市選單、頁尾年份
+//
+// gulp 會把所有 js 合併成一支，每一頁都會執行全部程式，
+// 所以各檔只放函式宣告，並先確認頁面上有對應的區塊才動作。
 
-/* 訂閱區塊JS */
-const subscriptionInfoForm = document.querySelector('.subscriptionInfo-form');
-// 訂閱input輸入
-const subscriptionEmail = document.querySelector('.subscription-email');
-// 訂閱按鈕
-const subscriptionBtn = document.querySelector('.subscription-btn');
+/* eslint-disable no-unused-vars */
 
-// 監聽訂閱按鈕
-subscriptionBtn.addEventListener('click', () => {
-    // eslint-disable-next-line no-useless-escape
-    // Email 格式驗證
-    const reMail = /^([a-zA-Z0-9_\.\-\+])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
-    const { value } = subscriptionEmail;
-    // console.log(value);
-    if (value === '') {
-        // swal('出錯了！', '未輸入Email', 'error');
-        Swal.fire(
-          '出錯了！',
-          '未輸入Email',
-          'error',
-        );
-    } else if (!reMail.test(value)) {
-        // swal('出錯了！', 'Email格式錯誤', 'error');
-        Swal.fire(
-          '出錯了！',
-          'Email格式錯誤',
-          'error',
-        );
-    } else {
-        // swal('訂閱成功！', '將定期發送相關觀光資訊', 'success');
-        Swal.fire(
-          '訂閱成功！',
-          '將定期發送相關觀光資訊',
-          'success',
-        );
-        subscriptionInfoForm.reset();
-    }
-});
+// ------ 文字處理
 
-/* 頁面返回頂端按鈕JS */
-const scrollTopBtn = document.querySelector('.scrollTopBtn');
+// API 的文字一律先轉義才放進畫面，避免資料裡的符號或標籤影響網頁
+function esc(text) {
+  return String(text === undefined || text === null ? '' : text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-scrollTopBtn.addEventListener('click', (e) => {
-  e.preventDefault();
-  // console.log('點擊到了');
-  window.scrollTo({
-    top: 0,
-    left: 0,
+// 有些資料的介紹帶有 HTML 標籤，轉成純文字並保留換行
+function plainText(html) {
+  const withBreaks = String(html || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, '\n');
+  const doc = new DOMParser().parseFromString(withBreaks, 'text/html');
+  return doc.body.textContent.replace(/\r/g, '\n').replace(/[ \t\u3000]*\n\s*/g, '\n').trim();
+}
+
+// 有些資料沒有內容時填「無」，當作沒填
+function cleanText(html) {
+  const text = plainText(html);
+  return /^(無|無。|-|NA|N\/A)$/i.test(text) ? '' : text;
+}
+
+// 有些縣市沒有照片時會給一張「not-found」預設圖，當作沒有照片
+function photoUrl(picture) {
+  const url = safeUrl(picture && picture.PictureUrl1);
+  return url.indexOf('/not-found/') === -1 ? url : '';
+}
+
+function safeUrl(url) {
+  return /^https?:\/\//i.test(url || '') ? url : '';
+}
+
+// ------ 日期（一律以台灣時間計算，格式 2027-01-02）
+
+function todayInTaiwan(addYears) {
+  const now = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  if (addYears) now.setUTCFullYear(now.getUTCFullYear() + addYears);
+  return now.toISOString().slice(0, 10);
+}
+
+function shortDate(date) {
+  const parts = date.split('-');
+  const monthDay = `${Number(parts[1])}/${Number(parts[2])}`;
+  return parts[0] === todayInTaiwan().slice(0, 4) ? monthDay : `${parts[0]}/${monthDay}`;
+}
+
+function dateRange(start, end) {
+  if (!start && !end) return '';
+  if (!end || start === end) return shortDate(start || end);
+  if (!start) return `到 ${shortDate(end)} 為止`;
+  return `${shortDate(start)} － ${shortDate(end)}`;
+}
+
+// 結束日在兩年以後的，視為長期項目（來源資料有些直接填 2126 年）
+function isLongTerm(view) {
+  return !view.end || view.end > todayInTaiwan(2);
+}
+
+function activityDate(view) {
+  const today = todayInTaiwan();
+  if (isLongTerm(view)) return view.start > today ? `${shortDate(view.start)} 開始` : '長期活動';
+  if (view.start && view.start <= today) return `進行中，到 ${shortDate(view.end)} 為止`;
+  return dateRange(view.start, view.end);
+}
+
+// ------ 資料整理：把 API 的一筆資料整理成畫面要用的欄位
+
+function toView(resource, item) {
+  const res = tdxResourceMap()[resource];
+  const address = item.PostalAddress || {};
+  const codes = item[res.classField] || [];
+  const classMap = tdxClassCodeMap(resource);
+  return {
+    resource,
+    name: item[res.oldName] || '',
+    place: [address.City, address.Town].filter(Boolean).join(' '),
+    desc: cleanText(item.Description),
+    img: photoUrl(item.Picture),
+    address: item.Address || '',
+    phone: item.Phone || '',
+    site: safeUrl(item.WebsiteUrl),
+    time: cleanText(item.OpenTime),
+    grade: item.Grade || '',
+    tags: Object.keys(classMap).filter((name) => name !== '其他'
+      && classMap[name].some((code) => codes.indexOf(code) !== -1)),
+    start: (item.StartTime || '').slice(0, 10),
+    end: (item.EndTime || '').slice(0, 10),
+  };
+}
+
+// ------ 照片：沒有照片或照片失效時，換成淺綠色底
+
+function photoHtml(view, alt) {
+  if (!view.img) return '<div class="photo photo-empty"></div>';
+  return `<div class="photo"><img src="${esc(view.img)}" alt="${esc(alt || '')}" loading="lazy" referrerpolicy="no-referrer"></div>`;
+}
+
+function initPhotoFallback() {
+  // 圖片的 error 事件不會往上傳，要在捕捉階段攔
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName !== 'IMG' || !img.parentElement || !img.parentElement.classList.contains('photo')) return;
+    img.parentElement.classList.add('photo-empty');
+    img.remove();
+  }, true);
+}
+
+// ------ 詳情視窗
+
+// 卡片上的按鈕：點整張卡片都會打開詳情
+function detailButton(view) {
+  window.detailViews = window.detailViews || [];
+  window.detailViews.push(view);
+  return `<button type="button" class="card-button" data-bs-toggle="modal" data-bs-target="#detailModal" data-view="${window.detailViews.length - 1}">${esc(view.name)}</button>`;
+}
+
+function detailRow(label, html) {
+  return html ? `<div><dt>${label}</dt><dd>${html}</dd></div>` : '';
+}
+
+function showDetail(view) {
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${view.name} ${view.address}`)}`;
+  const tel = view.phone.replace(/[^\d+#-]/g, '');
+  document.querySelector('#detailTitle').textContent = view.name;
+  document.querySelector('#detailBody').innerHTML = `
+    ${view.img ? photoHtml(view, view.name) : ''}
+    <dl class="detail-list">
+      ${detailRow('活動日期', view.resource === 'Activity' ? esc(isLongTerm(view) ? activityDate(view) : dateRange(view.start, view.end)) : '')}
+      ${detailRow('類型', esc((view.tags || []).join('、')))}
+      ${detailRow('星級', esc(view.grade))}
+      ${detailRow('開放時間', esc(view.time))}
+      ${detailRow('地址', view.address ? `<a href="${esc(map)}" target="_blank" rel="noopener">${esc(view.address)}</a>` : '')}
+      ${detailRow('電話', view.phone ? `<a href="tel:${esc(tel)}">${esc(view.phone)}</a>` : '')}
+      ${detailRow('網站', view.site ? `<a href="${esc(view.site)}" target="_blank" rel="noopener">前往官方網站</a>` : '')}
+    </dl>
+    ${view.desc ? `<p class="detail-desc">${esc(view.desc)}</p>` : ''}`;
+}
+
+function initDetailModal() {
+  document.querySelector('#detailModal').addEventListener('show.bs.modal', (e) => {
+    const view = e.relatedTarget && (window.detailViews || [])[e.relatedTarget.dataset.view];
+    if (view) showDetail(view);
   });
-});
+}
 
-function scrollTop() {
-  window.scrollTo({
-    top: 0,
-    left: 0,
+// ------ 縣市選單（首頁與四個列表頁共用）
+
+function cityNames() {
+  return {
+    Taipei: '臺北市',
+    NewTaipei: '新北市',
+    Keelung: '基隆市',
+    Taoyuan: '桃園市',
+    Hsinchu: '新竹市',
+    HsinchuCounty: '新竹縣',
+    YilanCounty: '宜蘭縣',
+    MiaoliCounty: '苗栗縣',
+    Taichung: '臺中市',
+    ChanghuaCounty: '彰化縣',
+    NantouCounty: '南投縣',
+    YunlinCounty: '雲林縣',
+    Chiayi: '嘉義市',
+    ChiayiCounty: '嘉義縣',
+    Tainan: '臺南市',
+    Kaohsiung: '高雄市',
+    PingtungCounty: '屏東縣',
+    HualienCounty: '花蓮縣',
+    TaitungCounty: '臺東縣',
+    PenghuCounty: '澎湖縣',
+    KinmenCounty: '金門縣',
+    LienchiangCounty: '連江縣（馬祖）',
+  };
+}
+
+function initCitySelects() {
+  const names = cityNames();
+  const options = Object.keys(names).map((key) => `<option value="${key}">${names[key]}</option>`).join('');
+  document.querySelectorAll('[data-cities]').forEach((select) => {
+    select.innerHTML = `<option value="">全部縣市</option>${options}`;
   });
 }
 
-// API 的 filter 用法：例如: 沒有圖片時
-// $filter=Picture/PictureUrl1 ne null
-
-// 宣告List列表
-// 景點列表
-const tourList = document.querySelector('.tour-list');
-// 美食列表
-const foodList = document.querySelector('.food-list');
-// 旅宿列表
-const roomList = document.querySelector('.room-list');
-// 活動列表
-const activityList = document.querySelector('.activity-list');
-// 搜尋筆數
-const record = document.querySelector('.searchResult-text');
-
-// 存放觀光景點資料
-let tourData = [];
-// 存放觀光美食資料
-let foodData = [];
-// 存放觀光旅宿資料
-let roomData = [];
-// 存放觀光活動資料
-let activityData = [];
-// 存放首頁篩選後觀光活動資料
-const eventData = [];
-
-// Modal
-// 景點 Modal
-const ScenicSpotModal = document.querySelector('#tourScenicSpotModal');
-// 美食 Modal
-const FoodSpotModal = document.querySelector('#foodScenicSpotModal');
-// 旅宿 Modal
-const RoomSpotModal = document.querySelector('#roomScenicSpotModal');
-// 首頁活動 Modal
-const ActivitySpotModal = document.querySelector('#activityScenicSpotModal');
-// 活動頁 Modal
-const ActivitiesSpotModal = document.querySelector('#activitiesScenicSpotModal');
-
-// 渲染預設景點列表
-function renderTourList(data) {
-  let str = '';
-  // console.log(data.length);
-  if (data.length === 0) {
-    str = `<li class="d-flex justify-content-center align-items-center">
-    <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-      error_outline
-    </span>
-    <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-    </p>
-  </li>`;
-    tourList.innerHTML = str;
-  } else {
-    data.forEach((item) => {
-      // console.log(item);
-
-      // 若API有提供圖片網址，但圖片網址失效時，使用 onerror="this.src='./assets/images/404.jpg'" 替代
-      // if (JSON.stringify(item.Picture) === '{}') {
-      //   return;
-      // }
-      // 如果資料中沒有 OpenTime，則開放時間顯示未提供相關時間
-      if (item.OpenTime === undefined) {
-        str += `<li class="col-md-6 col-lg-4 d-flex flex-column">
-        <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-          <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#tourScenicSpotModal"
-            data-bs-whatever="${item.ScenicSpotID}">
-            <img src="${item.Picture.PictureUrl1}"
-              onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-              class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-          </a>
-          <div class="card-body">
-            <h4 class="text-sm-m text-lg text-warning">${item.ScenicSpotName}</h4>
-            <div class="d-flex">
-              <p class="text-s text-primary mt-2">開放時間：未提供相關時間</p>
-            </div>
-            <p class="text-s text-primary mt-2">連絡電話：${item.Phone}</p>
-          </div>
-        </div>
-      </li>`;
-      } else {
-        str += `<li class="col-md-6 col-lg-4 d-flex flex-column">
-        <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-          <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#tourScenicSpotModal"
-            data-bs-whatever="${item.ScenicSpotID}">
-            <img src="${item.Picture.PictureUrl1}"
-              onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-              class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-          </a>
-          <div class="card-body">
-            <h4 class="text-sm-m text-lg text-warning">${item.ScenicSpotName}</h4>
-            <p class="text-s text-primary mt-2">開放時間：${item.OpenTime}</p>
-            <p class="text-s text-primary mt-2">連絡電話：${item.Phone}</p>
-          </div>
-        </div>
-      </li>`;
-      }
-    });
-    // 如果頁面中有 tourList 這個DOM時，則執行渲染頁面
-    if (tourList) {
-      tourList.innerHTML = str;
-    }
-  }
-}
-// 取得預設景點資料
-function getIndexTourList() {
-  const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/ScenicSpot/Taipei?$filter=contains(Class1,%27%E9%81%8A%E6%86%A9%E9%A1%9E%27)&$top=6&$skip=9&$format=JSON';
-  tdxGet(url).then((res) => {
-      tourData = res.data;
-      renderTourList(tourData);
-      // console.log(tourData);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-// 監聽點擊景點Modal
-ScenicSpotModal.addEventListener('show.bs.modal', (e) => {
-  // console.log(e.relatedTarget);
-  const modalBtn = e.relatedTarget; // 被點擊的元素可作為事件的 relatedTarget 屬性
-  const id = modalBtn.getAttribute('data-bs-whatever');
-  const img = ScenicSpotModal.querySelector('.card-img-top');
-  const title = ScenicSpotModal.querySelector('.card-title');
-  const description = ScenicSpotModal.querySelector('.card-text');
-  const openTime = ScenicSpotModal.querySelector('.openTime');
-  const address = ScenicSpotModal.querySelector('.address');
-  const phone = ScenicSpotModal.querySelector('.phone');
-
-  tourData.forEach((item) => {
-    // console.log(item);
-    if (item.ScenicSpotID === id) {
-      img.setAttribute('src', `${item.Picture.PictureUrl1}`);
-      title.textContent = `${item.ScenicSpotName}`;
-      description.textContent = `景點介紹：${item.DescriptionDetail}`;
-      if (item.OpenTime === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.OpenTime = '未提供';
-      }
-      openTime.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          schedule
-        </span>
-        開放時間：${item.OpenTime}
-      `;
-      if (item.Address === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Address = '未提供';
-      }
-      address.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          place
-        </span>
-        所在地址：${item.Address}
-      `;
-      phone.innerHTML = `
-        <span class="material-icons text-sm-s text-m me-2">
-          call
-        </span>
-        <div class="d-flex">
-          連絡電話：
-          <a class="text-sm-s text-m" href="tel:+${item.Phone}">${item.Phone}</a>
-        </div>
-      `;
-    }
-  });
-});
-
-// 渲染預設美食列表
-function renderFoodList(data) {
-  let str = '';
-  // console.log(data.length);
-  if (data.length === 0) {
-    str = `<li class="d-flex justify-content-center align-items-center">
-    <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-      error_outline
-    </span>
-    <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-    </p>
-  </li>`;
-    foodList.innerHTML = str;
-  } else {
-    data.forEach((item) => {
-      // console.log(item);
-
-      // 若API有提供圖片網址，但圖片網址失效時，使用 onerror="this.src='./assets/images/404.jpg'" 替代
-      // if (JSON.stringify(item.Picture) === '{}') {
-      //   return;
-      // }
-      // 如果資料中沒有 OpenTime，則開放時間顯示未提供相關時間
-      if (item.OpenTime === undefined) {
-        str += `<li class="col-md-6 col-lg-4 d-flex flex-column">
-        <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-          <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#foodScenicSpotModal"
-            data-bs-whatever="${item.RestaurantID}">
-            <img src="${item.Picture.PictureUrl1}"
-              onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-              class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-          </a>
-          <div class="card-body">
-            <h4 class="text-sm-m text-lg text-warning">${item.RestaurantName}</h4>
-            <div class="d-flex">
-              <p class="text-s text-primary mt-2">開放時間：未提供相關時間</p>
-            </div>
-            <p class="text-s text-primary mt-2">所在地址：${item.Address}</p>
-            <p class="text-s text-primary mt-2">連絡電話：${item.Phone}</p>
-          </div>
-        </div>
-      </li>`;
-      } else {
-        str += `<li class="col-md-6 col-lg-4 d-flex flex-column">
-        <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-          <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#foodScenicSpotModal"
-            data-bs-whatever="${item.RestaurantID}">
-            <img src="${item.Picture.PictureUrl1}"
-              onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-              class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-          </a>
-          <div class="card-body">
-            <h4 class="text-sm-m text-lg text-warning">${item.RestaurantName}</h4>
-            <p class="text-s text-primary mt-2">開放時間：${item.OpenTime}</p>
-            <p class="text-s text-primary mt-2">所在地址：${item.Address}</p>
-            <p class="text-s text-primary mt-2">連絡電話：${item.Phone}</p>
-          </div>
-        </div>
-      </li>`;
-      }
-    });
-    // 如果頁面中有 foodList 這個DOM時，則執行渲染頁面
-    if (foodList) {
-      foodList.innerHTML = str;
-    }
-  }
-}
-// 取得預設美食資料
-function getIndexFoodList() {
-  const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Restaurant?%24filter=Picture%2FPictureUrl1%20ne%20null&%24orderby=Description&%24top=6&%24skip=205&%24format=JSON';
-  tdxGet(url).then((res) => {
-      foodData = res.data;
-      renderFoodList(foodData);
-      // console.log(foodData);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-// 監聽點擊美食Modal
-FoodSpotModal.addEventListener('show.bs.modal', (e) => {
-  // console.log(e.relatedTarget);
-  const modalBtn = e.relatedTarget; // 被點擊的元素可作為事件的 relatedTarget 屬性
-  const id = modalBtn.getAttribute('data-bs-whatever');
-  const img = FoodSpotModal.querySelector('.card-img-top');
-  const title = FoodSpotModal.querySelector('.card-title');
-  const description = FoodSpotModal.querySelector('.card-text');
-  const openTime = FoodSpotModal.querySelector('.openTime');
-  const address = FoodSpotModal.querySelector('.address');
-  const phone = FoodSpotModal.querySelector('.phone');
-
-  foodData.forEach((item) => {
-    // console.log(item.RestaurantID);
-    if (item.RestaurantID === id) {
-      img.setAttribute('src', `${item.Picture.PictureUrl1}`);
-      title.textContent = `${item.RestaurantName}`;
-      description.textContent = `美食介紹：${item.Description}`;
-      // 如果資料中沒有 OpenTime，則開放時間顯示未提供相關時間
-      // OpenTime部份來源資料自帶有P標籤，使用.replace(/<(\/*)p[^>]*>/g, '')來消除多餘P標籤
-      if (item.OpenTime === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.OpenTime = '未提供';
-      }
-      openTime.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          schedule
-        </span>
-        開放時間：${item.OpenTime.replace(/<(\/*)p[^>]*>/g, '')}
-      `;
-      if (item.Address === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Address = '未提供';
-      }
-      address.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          place
-        </span>
-        所在地址：${item.Address}
-      `;
-      phone.innerHTML = `
-        <span class="material-icons text-sm-s text-m me-2">
-          call
-        </span>
-        <div class="d-flex">
-          連絡電話：
-          <a class="text-sm-s text-m" href="tel:+${item.Phone}">${item.Phone}</a>
-        </div>
-      `;
-    }
-  });
-});
-
-// 渲染預設旅宿列表
-function renderRoomList(data) {
-  let str = '';
-  // console.log(data.length);
-  if (data.length === 0) {
-    str = `<li class="d-flex justify-content-center align-items-center">
-    <span class="material-icons text-sm-m text-md-lg text-2xl me-4">
-      error_outline
-    </span>
-    <p class="text-sm-m text-md-lg text-2xl text-center">目前沒有資料
-    </p>
-  </li>`;
-  roomList.innerHTML = str;
-  } else {
-    data.forEach((item) => {
-      // console.log(item);
-      // 若API有提供圖片網址，但圖片網址失效時，使用 onerror="this.src='./assets/images/404.jpg'" 替代
-      // if (JSON.stringify(item.Picture) === '{}') {
-      //   return;
-      // }
-      str += `<li class="col-md-6 col-lg-4 d-flex flex-column">
-      <div class="card my-2 my-md-4 my-lg-6 card-shadow-hover h-100">
-        <a href="" class="stretched-link" data-bs-toggle="modal" data-bs-target="#roomScenicSpotModal"
-          data-bs-whatever="${item.HotelID}">
-          <img src="${item.Picture.PictureUrl1}"
-            onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-            class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-        </a>
-        <div class="card-body">
-          <h4 class="text-sm-m text-lg text-warning">${item.HotelName}</h4>
-          <p class="text-s text-primary mt-2">所在地址：${item.Address}</p>
-          <p class="text-s text-primary mt-2">連絡電話：${item.Phone}</p>
-        </div>
-      </div>
-    </li>`;
-    });
-    // 如果頁面中有 roomList 這個DOM時，則執行渲染頁面
-    if (roomList) {
-      roomList.innerHTML = str;
-    }
-  }
+function initCommon() {
+  document.querySelector('[data-year]').textContent = todayInTaiwan().slice(0, 4);
+  initCitySelects();
+  initPhotoFallback();
+  initDetailModal();
 }
 
-// 取得預設景點資料
-function getIndexRoomList() {
-  const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Hotel?%24filter=contains%28Class%2C%27%E5%9C%8B%E9%9A%9B%E8%A7%80%E5%85%89%E6%97%85%E9%A4%A8%27%29&%24orderby=HotelID&%24top=6&%24format=JSON';
-  tdxGet(url).then((res) => {
-      roomData = res.data;
-      renderRoomList(roomData);
-      // console.log(roomData);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-// 監聽點擊旅宿Modal
-RoomSpotModal.addEventListener('show.bs.modal', (e) => {
-  // console.log(e.relatedTarget);
-  const modalBtn = e.relatedTarget; // 被點擊的元素可作為事件的 relatedTarget 屬性
-  const id = modalBtn.getAttribute('data-bs-whatever');
-  const img = RoomSpotModal.querySelector('.card-img-top');
-  const title = RoomSpotModal.querySelector('.card-title');
-  const description = RoomSpotModal.querySelector('.card-text');
-  const grade = RoomSpotModal.querySelector('.grade');
-  const address = RoomSpotModal.querySelector('.address');
-  const phone = RoomSpotModal.querySelector('.phone');
-
-  roomData.forEach((item) => {
-    // console.log(item.HotelID);
-    if (item.HotelID === id) {
-      img.setAttribute('src', `${item.Picture.PictureUrl1}`);
-      title.textContent = `${item.HotelName}`;
-      description.textContent = `旅宿介紹：${item.Description}`;
-      // 如果資料中沒有 Grade，則顯示未提供星級資料
-      if (item.Grade === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Grade = '未提供星級資料';
-      }
-      if (item.Address === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Address = '未提供';
-      }
-      address.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          place
-        </span>
-        所在地址：${item.Address}
-      `;
-      grade.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          star
-        </span>
-        星級：${item.Grade}
-      `;
-      phone.innerHTML = `
-        <span class="material-icons text-sm-s text-m me-2">
-          call
-        </span>
-        <div class="d-flex">
-          連絡電話：
-          <a class="text-sm-s text-m" href="tel:+${item.Phone}">${item.Phone}</a>
-        </div>
-      `;
-    }
-  });
-});
-
-// 渲染預設活動列表
-function renderActivityList(data) {
-  // console.log(data);
-  let str = '';
-  // 取得目前日期時間
-  const selectTime = +new Date();
-  data.forEach((item) => {
-    // 宣告 存放結束日期時間 變數，轉換成時間戳格式
-    const endTime = Date.parse(item.EndTime);
-    // 如果活動日期時間時間 大於等於 目前日期時間
-    if (endTime >= selectTime) {
-      // 將篩選後資料塞入 eventData 陣列中
-      eventData.push(item);
-    }
-  });
-  // console.log(eventData);
-
-  // 取得前 9 筆資料並渲染
-  let eventDataSlice = [];
-  // 如果 eventData 資料 大於等於 9 筆，則抓出前 9 筆資料
-  if (eventData.length >= 9) {
-    // slice() 方法會回傳一個新陣列物件，為原陣列選擇之 begin 至 end（不含 end）部分的淺拷貝（shallow copy）。而原本的陣列將不會被修改。
-    eventDataSlice = eventData.slice(0, 9);
-  } else {
-    // 如果 eventData 資料 小於等於 9 筆，則抓出該些資料
-    eventDataSlice = eventData;
-  }
-  // console.log(eventDataSlice);
-  eventDataSlice.forEach((item) => {
-    str += `<li class="swiper-slide">
-    <div class="container">
-      <div class="card flex-lg-row-reverse border-0">
-        <img src="${item.Picture.PictureUrl1}"
-        onerror="this.src='./assets/images/404.jpg';this.onerror = null"
-        class="card-img-top img-fluid" alt=".${item.Picture.PictureDescription1}">
-        <div class="card-body bg-tertiary text-start">
-          <h4 class="card-title text-sm-m text-xl text-primary mb-6">${item.ActivityName}</h4>
-          <div class="card-text">
-            <div class="d-flex align-items-center mb-4">
-              <span class="material-icons text-secondary me-4">
-                calendar_month
-              </span>
-              <p class="text-sm-s text-m text-secondary">
-              ${new Date(item.StartTime).toLocaleDateString()} - ${new Date(item.EndTime).toLocaleDateString()}
-              </p>
-            </div>
-            <div class="d-flex align-items-center mb-4">
-              <span class="material-icons text-secondary me-4">
-                place
-              </span>
-              <p class="text-sm-s text-m text-secondary">
-              ${item.Address}
-              </p>
-            </div>
-          </div>
-          <a href="#" class="btn btn-primary text-sm-s text-m text-light w-100 w-md-50" data-bs-toggle="modal" data-bs-target="#activityScenicSpotModal"
-          data-bs-whatever="${item.ActivityID}">了解更多</a>
-        </div>
-      </div>
-    </div>
-  </li>`;
-  });
-  // 如果頁面中有 activityList 這個DOM時，則執行渲染頁面
-  if (activityList) {
-    activityList.innerHTML = str;
-  }
-}
-
-// 取得預設活動資料
-function getIndexActivityList() {
-  const url = 'https://tdx.transportdata.tw/api/basic/v2/Tourism/Activity?%24filter=Picture%2FPictureUrl1%20ne%20null&%24format=JSON';
-  tdxGet(url).then((res) => {
-      activityData = res.data;
-      renderActivityList(activityData);
-      // console.log(activityData);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-
-// 監聽首頁點擊活動Modal(使用篩選後的活動資料)
-ActivitySpotModal.addEventListener('show.bs.modal', (e) => {
-  // console.log(e.relatedTarget);
-  const modalBtn = e.relatedTarget; // 被點擊的元素可作為事件的 relatedTarget 屬性
-  const id = modalBtn.getAttribute('data-bs-whatever');
-  const img = ActivitySpotModal.querySelector('.card-img-top');
-  const title = ActivitySpotModal.querySelector('.card-title');
-  const description = ActivitySpotModal.querySelector('.card-text');
-  const activityTime = ActivitySpotModal.querySelector('.activityTime');
-  const address = ActivitySpotModal.querySelector('.address');
-
-  eventData.forEach((item) => {
-    // console.log(item.ActivityID);
-    if (item.ActivityID === id) {
-      img.setAttribute('src', `${item.Picture.PictureUrl1}`);
-      title.textContent = `${item.ActivityName}`;
-      description.textContent = `活動介紹：${item.Description}`;
-      activityTime.innerHTML = `
-      <span class="material-icons-outlined text-sm-s text-m me-2">
-        schedule
-      </span>
-      活動時間：${new Date(item.StartTime).toLocaleDateString()} - ${new Date(item.EndTime).toLocaleDateString()}
-      `;
-      if (item.Address === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Address = '未提供';
-      }
-      address.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          place
-        </span>
-        活動地址：${item.Address}
-      `;
-    }
-  });
-});
-
-// 監聽活動頁點擊活動Modal
-ActivitiesSpotModal.addEventListener('show.bs.modal', (e) => {
-  // console.log(e.relatedTarget);
-  const modalBtn = e.relatedTarget; // 被點擊的元素可作為事件的 relatedTarget 屬性
-  const id = modalBtn.getAttribute('data-bs-whatever');
-  const img = ActivitiesSpotModal.querySelector('.card-img-top');
-  const title = ActivitiesSpotModal.querySelector('.card-title');
-  const description = ActivitiesSpotModal.querySelector('.card-text');
-  const activityTime = ActivitiesSpotModal.querySelector('.activityTime');
-  const address = ActivitiesSpotModal.querySelector('.address');
-
-  activityData.forEach((item) => {
-    // console.log(item.ActivityID);
-    if (item.ActivityID === id) {
-      img.setAttribute('src', `${item.Picture.PictureUrl1}`);
-      title.textContent = `${item.ActivityName}`;
-      description.textContent = `活動介紹：${item.Description}`;
-      activityTime.innerHTML = `
-      <span class="material-icons-outlined text-sm-s text-m me-2">
-        schedule
-      </span>
-      活動時間：${new Date(item.StartTime).toLocaleDateString()} - ${new Date(item.EndTime).toLocaleDateString()}
-      `;
-      if (item.Address === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        item.Address = '未提供';
-      }
-      address.innerHTML = `
-        <span class="material-icons-outlined text-sm-s text-m me-2">
-          place
-        </span>
-        活動地址：${item.Address}
-      `;
-    }
-  });
-});
-
-// ------ 初始化
-function init() {
-  // 這 4 份是首頁專用；分頁沒有對應的列表就不抓，避免用光 TDX 每分鐘 5 次的額度
-  // 呼叫取得預設觀光景點資料
-  if (tourList) getIndexTourList();
-  // 呼叫取得預設觀光美食資料
-  if (foodList) getIndexFoodList();
-  // 呼叫取得預設觀光旅宿資料
-  if (roomList) getIndexRoomList();
-  // 呼叫取得預設觀光活動資料
-  if (activityList) getIndexActivityList();
-
-  AOS.init();
-}
-
-init();
+initCommon();

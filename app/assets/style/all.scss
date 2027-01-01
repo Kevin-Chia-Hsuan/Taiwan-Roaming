@@ -3,24 +3,19 @@
 @import './helpers/utilities';
 @import '../../../node_modules/bootstrap/scss/bootstrap';
 
-@import './layout/index.scss';
-
-// base
-@import 'base/base';
 // helpers
 @import 'helpers/mixin';
-// config
-@import 'config/text-config';
-@import 'config/shadow-config';
-@import 'config/utility';
-@import 'config/background';
-@import 'config/hover';
-
-//components
+@import 'helpers/tokens';
+// base
+@import 'base/base';
+// 全站共用
 @import 'components/navbar';
 @import 'components/footer';
-@import 'components/swiper';
-@import 'components/datepicker';
-@import 'components/pagination';
-@import 'components/scrollTopBtn';
+@import 'components/searchBar';
+@import 'components/section';
+@import 'components/photo';
+@import 'components/detailModal';
 @import 'components/tdxNotice';
+// 各頁
+@import 'pages/home';
+@import 'pages/list';

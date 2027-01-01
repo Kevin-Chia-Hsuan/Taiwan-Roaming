@@ -80,6 +80,13 @@ npx gulp
 - `npm run build`：正式版編譯（不會開啟瀏覽器），結果在 `dist`
 - `npx gulp clean`：清除 `dist` 資料夾
 
+## 畫面設計（2027-01 改版）
+
+- 搜尋條件放在網址，例如 `tours.html?q=老街&city=NewTaipei`，首頁搜尋就是把條件帶到對應的列表頁
+- 首頁推薦景點與旅宿是固定清單（`homePicks.js`），照片放在 `app/assets/images/home`，不耗用 TDX 額度；要換景點就改這份清單
+- 首頁近期活動是即時資料：只放還沒結束的，排除長期項目（結束日在兩年以後）
+- 美食資料大多沒有照片，所以美食頁用文字卡片，預設先列臺南
+
 ## TDX 觀光 API 注意事項
 
 - 使用的是「觀光資料庫」API：`https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/`，舊版 `api/basic/v2/Tourism` 已下架
@@ -95,6 +102,11 @@ npx gulp
   - assets # 靜態資源放置處
     - images # 圖片放置處
     - js # JavaScript 放置處
+      - all.js # 全站共用：卡片、詳情視窗、縣市選單、日期
+      - home.js # 首頁（搜尋列、推薦景點、近期活動、旅宿）
+      - homePicks.js # 首頁推薦景點與旅宿的固定清單
+      - listPage.js # 四個列表頁共用（搜尋、分頁、網址條件）
+      - tours.js、foods.js、rooms.js、activities.js # 各列表頁自己的設定
       - tdxClient.js # 呼叫 TDX 代理（排隊、429 重試、快取）
       - tdxTranslator.js # 舊版 API 網址與欄位 → 新版的翻譯層
     - style # 樣式放置處

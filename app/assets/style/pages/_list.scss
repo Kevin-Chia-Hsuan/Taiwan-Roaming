@@ -1,0 +1,152 @@
+.page-head {
+  padding: 56px 0 88px;
+  color: #fff;
+  background: $deep;
+  h1 {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  p {
+    margin-top: 10px;
+    color: #c6d8d0;
+    font-size: 17px;
+  }
+  @include narrow {
+    padding: 36px 0 72px;
+    p {
+      font-size: 16px;
+    }
+  }
+}
+.section-list {
+  padding-top: 44px;
+  @include narrow {
+    padding-top: 32px;
+  }
+}
+.list-count {
+  min-height: 1.7em;
+  margin-bottom: 22px;
+  color: $muted;
+}
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 24px;
+  min-height: 420px;
+  align-content: start;
+  @media (max-width: 991px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @include narrow {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+.list-card {
+  position: relative;
+  .photo {
+    aspect-ratio: 3 / 2;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+}
+.list-meta {
+  color: $brand;
+  font-weight: 700;
+  font-size: 15px;
+}
+.list-place {
+  color: $muted;
+  font-size: 15px;
+}
+.list-desc {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  color: $muted;
+  font-size: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+// 沒有照片的美食：改用文字卡片，介紹多放幾行
+.list-card-text {
+  padding: 24px;
+  background: $tint;
+  border-radius: $radius;
+  transition: background 0.2s;
+  &:hover {
+    background: #e0ebe4;
+  }
+  .list-desc {
+    margin-top: 12px;
+    -webkit-line-clamp: 4;
+  }
+}
+.list-foods {
+  gap: 20px;
+}
+.list-skeleton .photo::after {
+  content: none;
+}
+.list-skeleton .photo {
+  animation: list-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes list-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+.list-message {
+  grid-column: 1 / -1;
+  padding: 72px 0;
+  text-align: center;
+  p:first-child {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  p + p {
+    margin-bottom: 20px;
+    color: $muted;
+  }
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+  &:empty {
+    display: none;
+  }
+  button {
+    min-width: 44px;
+    height: 44px;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    background: none;
+    border: 0;
+    border-radius: $radius;
+    &:hover:not(:disabled) {
+      background: $tint;
+    }
+    &[aria-current] {
+      color: #fff;
+      background: $brand;
+    }
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+}
+.pager-gap {
+  align-self: center;
+  color: $muted;
+}

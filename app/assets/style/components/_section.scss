@@ -1,0 +1,64 @@
+.section {
+  padding: 88px 0;
+  @include narrow {
+    padding: 56px 0;
+  }
+}
+.section-tint {
+  background: $tint;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  h2 {
+    font-size: clamp(28px, 3.4vw, 42px);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  @include narrow {
+    margin-bottom: 22px;
+  }
+}
+.section-more {
+  margin-top: 28px;
+  text-align: right;
+}
+.more-link {
+  display: inline-block;
+  padding: 0;
+  color: $brand;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid;
+  &:hover {
+    color: $brand-dark;
+  }
+}
+// 卡片標題是按鈕，點擊範圍撐滿整張卡片
+.card-button {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+  }
+  &:focus-visible {
+    outline: 0;
+    &::after {
+      outline: 3px solid $focus;
+      outline-offset: 3px;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+.search-overlap {
+  position: relative;
+  z-index: 2;
+  margin-top: -37px;
+  scroll-margin-top: 24px;
+}
+.search-bar {
+  display: grid;
+  grid-template-columns: 1fr 200px 200px auto;
+  background: #fff;
+  border-radius: $radius;
+  box-shadow: 0 10px 34px rgba(#0b1f18, 0.16);
+  scroll-margin-top: 24px;
+  > div + div {
+    border-left: 1px solid $line;
+  }
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    height: 74px;
+    padding: 0 20px;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+  select {
+    padding-right: 44px;
+    text-overflow: ellipsis;
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2356625d' stroke-width='2' d='m3 6 5 5 5-5'/%3e%3c/svg%3e") no-repeat right 18px center / 14px;
+    appearance: none;
+  }
+  button {
+    padding: 0 44px;
+    color: #fff;
+    font-weight: 700;
+    background: $brand;
+    border: 0;
+    border-radius: 0 $radius $radius 0;
+    &:hover {
+      background: $brand-dark;
+    }
+  }
+  @include narrow {
+    grid-template-columns: 1fr 1fr;
+    > div:first-child {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid $line;
+    }
+    > div:nth-child(2) {
+      border-left: 0;
+    }
+    input,
+    select {
+      height: 54px;
+      padding: 0 14px;
+    }
+    select {
+      padding-right: 34px;
+      background-position: right 12px center;
+    }
+    button {
+      grid-column: 1 / -1;
+      height: 52px;
+      border-radius: 0 0 $radius $radius;
+    }
+  }
+}

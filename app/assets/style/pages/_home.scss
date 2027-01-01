@@ -1,0 +1,289 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: min(700px, 88vh);
+  min-height: 580px;
+  color: #fff;
+  .wrap {
+    position: relative;
+  }
+  h1 {
+    font-size: clamp(38px, 4.9vw, 62px);
+    font-weight: 800;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+  p {
+    margin-top: 16px;
+    font-size: 19px;
+  }
+  @include narrow {
+    align-items: flex-start;
+    height: 76vh;
+    min-height: 560px;
+    .wrap {
+      padding-top: 128px;
+    }
+    p {
+      margin-top: 10px;
+      font-size: 17px;
+    }
+  }
+}
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: $deep;
+  img {
+    width: 124%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 66%;
+  }
+  &::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(#0b1f18, 0.65) 0, rgba(#0b1f18, 0) 24%),
+      linear-gradient(90deg, rgba(#0b1f18, 0.72) 0, rgba(#0b1f18, 0.4) 32%, rgba(#0b1f18, 0) 54%);
+    content: '';
+  }
+  @include narrow {
+    img {
+      width: 100%;
+      object-position: 50% 50%;
+    }
+    &::after {
+      background: linear-gradient(rgba(#0b1f18, 0.8) 0, rgba(#0b1f18, 0.5) 38%, rgba(#0b1f18, 0) 62%);
+    }
+  }
+}
+.page-index .search-overlap {
+  @include narrow {
+    margin-top: -60px;
+  }
+}
+
+// 推薦景點
+.region-tabs {
+  display: flex;
+  gap: 26px;
+  button {
+    padding: 6px 0;
+    color: $muted;
+    font-size: 17px;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    &:hover {
+      color: $brand;
+    }
+    &[aria-pressed='true'] {
+      color: $brand;
+      font-weight: 700;
+      border-color: $brand;
+    }
+  }
+  @include narrow {
+    gap: 0;
+    justify-content: space-between;
+    width: 100%;
+    button {
+      font-size: 16px;
+    }
+  }
+}
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 250px;
+  gap: 12px;
+  @include narrow {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 190px;
+  }
+}
+.mosaic-item {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: $radius;
+  &:first-child {
+    grid-area: span 2 / span 2;
+  }
+  &:nth-child(2),
+  &:nth-child(5),
+  &:nth-child(6) {
+    grid-column: span 2;
+  }
+  .photo {
+    height: 100%;
+  }
+  h3 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  &:first-child h3 {
+    font-size: 30px;
+  }
+  p {
+    font-size: 14px;
+  }
+  .card-button:focus-visible::after {
+    outline-offset: -3px;
+  }
+  @include narrow {
+    &:nth-child(n + 5) {
+      grid-column: auto;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    &:first-child h3 {
+      font-size: 24px;
+    }
+    p {
+      font-size: 13px;
+    }
+  }
+}
+.mosaic-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 70px 20px 16px;
+  background: linear-gradient(transparent, rgba(#08150f, 0.85));
+  @include narrow {
+    padding: 60px 14px 12px;
+  }
+}
+
+// 近期活動
+.events {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 44px;
+  min-height: 510px;
+  p {
+    color: $muted;
+  }
+  article {
+    position: relative;
+  }
+  @include narrow {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+.event-big {
+  .photo {
+    height: 380px;
+  }
+  .event-when {
+    margin: 18px 0 2px;
+    color: $brand;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  h3 {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  @include narrow {
+    .photo {
+      height: 230px;
+    }
+    h3 {
+      font-size: 24px;
+    }
+  }
+}
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
+}
+.event-row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 190px 1fr;
+  gap: 22px;
+  align-items: center;
+  .photo {
+    height: 150px;
+  }
+  .event-date {
+    color: $brand;
+    font-weight: 800;
+    font-size: 27px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  h3 {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  @media (max-width: 991px) {
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    .photo {
+      height: 110px;
+    }
+    .event-date {
+      font-size: 20px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+  }
+  @include narrow {
+    grid-template-columns: 128px 1fr;
+    gap: 16px;
+    .photo {
+      height: 104px;
+    }
+    .event-date {
+      font-size: 22px;
+    }
+    h3 {
+      font-size: 18px;
+    }
+  }
+}
+
+// 旅宿
+.hotels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  @include narrow {
+    grid-template-columns: 1fr;
+  }
+}
+.hotel {
+  position: relative;
+  .photo {
+    height: 240px;
+    margin-bottom: 14px;
+  }
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  p {
+    color: $muted;
+    font-size: 15px;
+  }
+  @include narrow {
+    .photo {
+      height: 200px;
+    }
+  }
+}
