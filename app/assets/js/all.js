@@ -81,6 +81,7 @@ function toView(resource, item) {
   const codes = item[res.classField] || [];
   const classMap = tdxClassCodeMap(resource);
   return {
+    id: item[res.oldId],
     resource,
     name: item[res.oldName] || '',
     place: [address.City, address.Town].filter(Boolean).join(' '),
@@ -95,6 +96,8 @@ function toView(resource, item) {
       && classMap[name].some((code) => codes.indexOf(code) !== -1)),
     start: (item.StartTime || '').slice(0, 10),
     end: (item.EndTime || '').slice(0, 10),
+    lat: item.Position && item.Position.PositionLat,
+    lon: item.Position && item.Position.PositionLon,
   };
 }
 
@@ -134,6 +137,7 @@ function showDetail(view) {
   document.querySelector('#detailTitle').textContent = view.name;
   document.querySelector('#detailBody').innerHTML = `
     ${view.img ? photoHtml(view, view.name) : ''}
+    ${tripButtonHtml(view)}
     <dl class="detail-list">
       ${detailRow('活動日期', view.resource === 'Activity' ? esc(isLongTerm(view) ? activityDate(view) : dateRange(view.start, view.end)) : '')}
       ${detailRow('類型', esc((view.tags || []).join('、')))}

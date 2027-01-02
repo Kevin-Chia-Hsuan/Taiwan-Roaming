@@ -78,6 +78,7 @@ function listCardHtml(config, view) {
       <h2>${detailButton(view)}</h2>
       <p class="list-place">${esc(view.place)}</p>
       ${desc}
+      ${tripButtonHtml(view)}
     </div>
   </article>`;
 }

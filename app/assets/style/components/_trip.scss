@@ -1,0 +1,254 @@
+// 行程：每天一個顏色（第 0 個是「還沒排」），地圖也用同一組
+$trip-colors: (#5f6f68, #0c7f60, #b24a17, #2a5ca6, #7a3f92, #836500, #a82a5b, #0b6f88);
+@each $color in $trip-colors {
+  .trip-c#{index($trip-colors, $color) - 1} {
+    --trip: #{$color};
+  }
+}
+
+// 加入行程按鈕：要壓在整張卡片的點擊範圍上面
+.trip-add {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 18px;
+  color: $brand;
+  font-weight: 700;
+  background: #fff;
+  border: 1.5px solid $brand;
+  border-radius: $radius;
+  &:hover {
+    background: $tint;
+  }
+  &[aria-pressed='true'] {
+    color: #fff;
+    background: $brand;
+    &:hover {
+      background: $brand-dark;
+    }
+  }
+}
+#detailModal .trip-add {
+  margin: 0 0 20px;
+}
+
+// 列表與側欄並排
+.browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
+  align-items: start;
+  .list-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  }
+  @media (max-width: 860px) {
+    display: block;
+  }
+}
+.trip-side {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: $radius;
+  p {
+    color: $muted;
+    font-size: 14px;
+  }
+}
+.trip-side-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  b {
+    display: block;
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  small {
+    color: $muted;
+    font-size: 14px;
+  }
+  i {
+    display: none;
+    color: $brand;
+    font-weight: 700;
+    font-style: normal;
+    white-space: nowrap;
+  }
+}
+.trip-side-target {
+  display: none;
+}
+.trip-side-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.trip-target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 18px 14px;
+  border-bottom: 1px solid $line;
+  p {
+    width: 100%;
+  }
+  button {
+    min-height: 38px;
+    padding: 0 11px;
+    color: inherit;
+    font-size: 15px;
+    background: #fff;
+    border: 1.5px solid $line;
+    border-radius: $radius;
+    &:hover {
+      border-color: var(--trip, #{$brand});
+    }
+    &[aria-pressed='true'] {
+      color: #fff;
+      font-weight: 700;
+      background: var(--trip);
+      border-color: var(--trip);
+    }
+  }
+  .trip-more-day {
+    color: $brand;
+    border-style: dashed;
+  }
+}
+.trip-side-list {
+  padding: 4px 18px 16px;
+  overflow-y: auto;
+  h3 {
+    margin: 14px 0 4px;
+    color: var(--trip);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 22px 1fr 36px;
+    gap: 10px;
+    align-items: center;
+    min-height: 38px;
+    font-size: 15px;
+    line-height: 1.4;
+    border-radius: $radius;
+  }
+  li button {
+    height: 38px;
+    color: $muted;
+    font-size: 20px;
+    background: none;
+    border: 0;
+    &:hover {
+      color: #b3261e;
+    }
+  }
+  .is-new {
+    animation: trip-new 2.2s;
+  }
+}
+@keyframes trip-new {
+  0%,
+  60% {
+    background: #fdf0cc;
+  }
+}
+.trip-side .trip-side-empty {
+  padding: 14px 0 4px;
+  font-size: 15px;
+}
+.trip-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  background: var(--trip);
+  border-radius: 50%;
+}
+
+// 手機：收在畫面最下面
+@media (max-width: 860px) {
+  .trip-side {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1020;
+    max-height: 76vh;
+    border-width: 1px 0 0;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -8px 30px rgba(#0b1f18, 0.15);
+    &:not(.is-open) .trip-side-body {
+      display: none;
+    }
+  }
+  .trip-side-target {
+    display: inline;
+  }
+  .trip-side-head {
+    min-height: 64px;
+    padding: 10px 18px;
+    b {
+      font-size: 17px;
+    }
+    i {
+      display: block;
+    }
+  }
+  // 頁尾不要被側欄擋住
+  .has-trip-side {
+    padding-bottom: 64px;
+    .trip-toast {
+      bottom: 80px;
+    }
+  }
+}
+
+.trip-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  z-index: 1090;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 13px 22px;
+  color: #fff;
+  background: $deep;
+  border-radius: $radius;
+  box-shadow: 0 8px 30px rgba(#000, 0.3);
+  transform: translateX(-50%);
+  &[hidden] {
+    display: none;
+  }
+  button {
+    padding: 4px 0;
+    color: #8fe0c4;
+    font-weight: 700;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+  }
+}
