@@ -176,6 +176,13 @@ $trip-colors: (#5f6f68, #0c7f60, #b24a17, #2a5ca6, #7a3f92, #836500, #a82a5b, #0
   padding: 14px 0 4px;
   font-size: 15px;
 }
+.trip-off,
+.trip-stop-text .trip-off {
+  display: block;
+  color: #a33a12;
+  font-weight: 700;
+  font-size: 14px;
+}
 .trip-side-go {
   flex: none;
   margin: 0 18px 18px;

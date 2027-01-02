@@ -131,13 +131,14 @@ function detailRow(label, html) {
   return html ? `<div><dt>${label}</dt><dd>${html}</dd></div>` : '';
 }
 
-function showDetail(view) {
+// top：放在照片下面的按鈕，預設是「加入行程」
+function showDetail(view, top) {
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${view.name} ${view.address}`)}`;
   const tel = view.phone.replace(/[^\d+#-]/g, '');
   document.querySelector('#detailTitle').textContent = view.name;
   document.querySelector('#detailBody').innerHTML = `
     ${view.img ? photoHtml(view, view.name) : ''}
-    ${tripButtonHtml(view)}
+    ${top === undefined ? tripButtonHtml(view) : top}
     <dl class="detail-list">
       ${detailRow('活動日期', view.resource === 'Activity' ? esc(isLongTerm(view) ? activityDate(view) : dateRange(view.start, view.end)) : '')}
       ${detailRow('類型', esc((view.tags || []).join('、')))}

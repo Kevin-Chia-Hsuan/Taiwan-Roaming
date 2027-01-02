@@ -18,6 +18,7 @@ const t = load();
 const spot = (id, lat, lon, resource = 'ScenicSpot') => ({
   id, resource, name: `地點${id}`, lat, lon,
 });
+const routeKm = (trip, ids) => t.tripPathKm(ids.map((id) => trip.places[id]));
 const build = (...places) => places.reduce((trip, place) => t.tripAdd(trip, place, 0), t.tripEmpty());
 
 test('加入地點：放進指定的那天，重複加入不會變兩個', () => {
@@ -99,8 +100,8 @@ test('排出來跟逐一比對全部順序的最短結果一樣', () => {
     : list.flatMap((x) => permute(list.filter((y) => y !== x)).map((rest) => [x, ...rest])));
   for (let round = 0; round < 20; round += 1) {
     const trip = build(...['a', 'b', 'c', 'd', 'e', 'f'].map((id) => spot(id, 23 + random(), 120 + random())));
-    const shortest = Math.min(...permute(['b', 'c', 'd', 'e', 'f']).map((rest) => t.tripRouteKm(trip, ['a', ...rest])));
-    assert.ok(Math.abs(t.tripRouteKm(trip, t.tripSortDay(trip, 0).days[0]) - shortest) < 1e-6);
+    const shortest = Math.min(...permute(['b', 'c', 'd', 'e', 'f']).map((rest) => routeKm(trip, ['a', ...rest])));
+    assert.ok(Math.abs(routeKm(trip, t.tripSortDay(trip, 0).days[0]) - shortest) < 1e-6);
   }
 });
 
@@ -110,8 +111,65 @@ test('一天排很多地點也能很快排完，而且不會變長', () => {
   const start = Date.now();
   const sorted = t.tripSortDay(trip, 0);
   assert.ok(Date.now() - start < 2000, `${Date.now() - start}ms`);
-  assert.ok(t.tripRouteKm(sorted, sorted.days[0]) < t.tripRouteKm(trip, trip.days[0]));
+  assert.ok(routeKm(sorted, sorted.days[0]) < routeKm(trip, trip.days[0]));
   assert.equal(new Set(sorted.days[0]).size, 50);
+});
+
+test('Google 地圖路線：照順序帶所有站，站數太多就分段接著走', () => {
+  const places = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => spot(id, 23, 120 + i / 10));
+  const links = (count, max) => plain(t.tripRouteLinks(places.slice(0, count), max)).map((url) => Object.fromEntries(new URL(url).searchParams));
+  assert.deepEqual(links(0, 5), []);
+  assert.deepEqual(links(1, 5), []);
+  assert.deepEqual(links(2, 5), [{ api: '1', origin: '23,120', destination: '23,120.1' }]);
+  assert.equal(links(5, 5).length, 1);
+  assert.equal(links(5, 5)[0].waypoints, '23,120.1|23,120.2|23,120.3');
+  const two = links(6, 5);
+  assert.equal(two.length, 2);
+  assert.equal(two[0].destination, two[1].origin);
+  assert.equal(two[1].destination, '23,120.5');
+  assert.equal(links(6, 11).length, 1);
+  assert.equal(new URL(t.tripGoUrl(places[1])).searchParams.get('destination'), '23,120.1');
+});
+
+test('出發日期：算出每天是幾月幾日，跨月跨年也對，假日期不收', () => {
+  const trip = t.tripSet(t.tripEmpty(), { date: '2027-12-31' });
+  assert.equal(t.tripDayDate(trip, 0), '2027-12-31');
+  assert.equal(t.tripDayDate(trip, 1), '2028-01-01');
+  assert.equal(t.tripDayDate(trip, -1), '');
+  assert.equal(t.tripDateText('2027-01-02'), '1/2（六）');
+  assert.equal(t.tripDayDate(t.tripEmpty(), 0), '');
+  ['2027-02-30', '2027-13-01', 'x', 5, null].forEach((date) => assert.equal(t.tripClean({ date }).date, ''));
+});
+
+test('活動：排在沒有舉辦的那天會標出來', () => {
+  const show = { ...spot('e', 23, 120, 'Activity'), start: '2027-01-10', end: '2027-01-11' };
+  let trip = t.tripAddDay(t.tripAdd(t.tripEmpty(), show, 0));
+  assert.equal(t.tripIsOffDay(trip, 'e', 0), false); // 沒設定日期就不判斷
+  trip = t.tripSet(trip, { date: '2027-01-11' });
+  assert.equal(t.tripIsOffDay(trip, 'e', 0), false);
+  assert.equal(t.tripIsOffDay(trip, 'e', 1), true);
+  assert.equal(t.tripIsOffDay(trip, 'e', -1), false);
+  assert.equal(t.tripIsOffDay(t.tripSet(trip, { date: '2027-01-09' }), 'e', 0), true);
+});
+
+test('出發與回程：第一天從出發地點開始，最後一天回去，排順序也會算進去', () => {
+  const home = spot('home', 23, 120, 'Own');
+  const names = (trip, day) => plain(t.tripDayPath(trip, day)).map((x) => x.id);
+  let trip = build(spot('c', 23, 120.3), spot('a', 23, 120.1), spot('b', 23, 120.2));
+  trip = t.tripSet(trip, { from: home });
+  assert.deepEqual(names(trip, 0), ['home', 'c', 'a', 'b', 'home']);
+  // 有出發地點時，第一站也會重排
+  assert.deepEqual(plain(t.tripSortDay(t.tripSet(trip, { back: 'none' }), 0).days[0]), ['a', 'b', 'c']);
+  // 回程在另一頭，就往那邊排
+  assert.deepEqual(plain(t.tripSortDay(t.tripSet(trip, { back: spot('x', 23, 120.5) }), 0).days[0]), ['a', 'b', 'c']);
+  // 多一天：第一天不回家，空的那天沒有路線
+  trip = t.tripAddDay(trip);
+  assert.deepEqual(names(trip, 0), ['home', 'c', 'a', 'b']);
+  assert.deepEqual(names(trip, 1), []);
+  assert.deepEqual(names(t.tripMove(trip, 'b', 1), 1), ['b', 'home']);
+  assert.equal(t.tripCount(trip), 3);
+  assert.equal(t.tripSet(trip, { from: { id: 'x', name: '壞的' }, back: '亂填' }).from, null);
+  assert.equal(t.tripClean({ back: '亂填' }).back, 'same');
 });
 
 test('壞掉或被改過的資料會被整理，不會讓網頁出錯', () => {

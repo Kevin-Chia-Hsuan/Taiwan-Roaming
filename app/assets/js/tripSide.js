@@ -47,9 +47,8 @@ function tripToast(message, actionLabel, action) {
 
 // ------ 加入行程按鈕（卡片與詳情視窗共用）
 
-// 活動有固定日期，目前的行程只有「第幾天」，所以活動先不能加入
 function tripCanAdd(view) {
-  return view.resource !== 'Activity' && Boolean(tripCleanPlace(view));
+  return Boolean(tripCleanPlace(view));
 }
 
 function tripButtonText(trip, id) {
@@ -89,7 +88,10 @@ function tripToggle(view) {
     return;
   }
   window.tripFresh = view.id;
-  tripUpdate((old) => tripAdd(old, view, old.target), trip.target < 0 ? `「${view.name}」加入行程了，還沒排哪一天` : `「${view.name}」加到${tripDayName(trip.target)}`);
+  const next = tripAdd(trip, view, trip.target);
+  let message = trip.target < 0 ? `「${view.name}」加入行程了，還沒排哪一天` : `「${view.name}」加到${tripDayName(trip.target)}`;
+  if (tripIsOffDay(next, view.id, trip.target)) message += `，但 ${tripDateText(tripDayDate(trip, trip.target))}沒有這個活動`;
+  tripUpdate(() => next, message);
 }
 
 // ------ 側欄
@@ -98,9 +100,9 @@ function tripSideSection(trip, day) {
   const ids = day < 0 ? trip.pool : trip.days[day];
   const items = ids.map((id, i) => {
     const { name } = trip.places[id];
-    return `<li data-id="${id}"${id === window.tripFresh ? ' class="is-new"' : ''}><span class="trip-dot">${day < 0 ? '' : i + 1}</span><span>${esc(name)}</span><button type="button" data-trip-remove="${id}" aria-label="移除${esc(name)}">×</button></li>`;
+    return `<li data-id="${id}"${id === window.tripFresh ? ' class="is-new"' : ''}><span class="trip-dot">${day < 0 ? '' : i + 1}</span><span>${esc(name)}${tripIsOffDay(trip, id, day) ? '<small class="trip-off">這天沒有這個活動</small>' : ''}</span><button type="button" data-trip-remove="${id}" aria-label="移除${esc(name)}">×</button></li>`;
   }).join('');
-  return `<section class="trip-c${day < 0 ? '0' : day + 1}"><h3>${tripDayName(day)}</h3>${items ? `<ol>${items}</ol>` : '<p>還沒有地點</p>'}</section>`;
+  return `<section class="trip-c${day < 0 ? '0' : day + 1}"><h3>${tripDayName(day)} ${tripDateText(tripDayDate(trip, day))}</h3>${items ? `<ol>${items}</ol>` : '<p>還沒有地點</p>'}</section>`;
 }
 
 function renderTripSide() {

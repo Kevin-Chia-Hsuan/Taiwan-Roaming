@@ -40,6 +40,19 @@ test('分享再打開，天數、順序、名稱都一樣', async () => {
   assert.equal(trip.places.own_s1.name, '阿嬤家 <b>&"');
 });
 
+test('日期和活動會跟著分享，出發和回程地點不會', async () => {
+  fakeTdx();
+  let trip = t.tripAdd(sample(), { ...place('Event_1_2', 'Activity'), start: '2027-01-10', end: '2027-01-11' }, 0);
+  trip = t.tripSet(trip, { date: '2027-01-10', from: place('own_home', 'Own', '我的住家'), back: place('own_b', 'Own', '祕密基地') });
+  const code = t.tripToCode(trip);
+  assert.doesNotMatch(Buffer.from(code, 'base64url').toString(), /住家|祕密基地/);
+  const result = (await t.tripLoadShared(t.tripFromCode(code))).trip;
+  assert.equal(result.date, '2027-01-10');
+  assert.equal(result.places.Event_1_2.resource, 'Activity');
+  assert.equal(result.from, null);
+  assert.equal(result.back, 'same');
+});
+
 test('已經下架的地點會略過，並算出有幾個', async () => {
   fakeTdx(['Restaurant_1_2', 'Hotel_A_1']);
   const { trip, missing } = await t.tripLoadShared(t.tripFromCode(t.tripToCode(sample())));

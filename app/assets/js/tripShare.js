@@ -1,6 +1,7 @@
 // 分享連結：把行程變成網址後面的一串代碼，打開時再還原
 //
 // 代碼放在網址的 # 後面，瀏覽器不會把這段送給伺服器。
+// 出發和回程地點常常是自己家，所以不會放進連結。
 // 資料庫裡的地點只放編號，打開時再用編號查名稱和照片；自己加的地點放名稱和座標。
 // 連結可能被任何人改過，還原時每個欄位都要檢查（最後還會再經過 tripClean）。
 
@@ -11,6 +12,7 @@ function tripCodeTypes() {
     A: { resource: 'ScenicSpot', prefix: 'Attraction_' },
     R: { resource: 'Restaurant', prefix: 'Restaurant_' },
     H: { resource: 'Hotel', prefix: 'Hotel_' },
+    E: { resource: 'Activity', prefix: 'Event_' },
   };
 }
 
@@ -26,13 +28,13 @@ function tripToCode(trip) {
     return id.indexOf(prefix) === 0 ? letter + id.slice(prefix.length) : letter.toLowerCase() + id;
   };
   const text = JSON.stringify({
-    v: 1, t: trip.title, d: trip.days.map((ids) => ids.map(pack)), p: trip.pool.map(pack),
+    v: 1, t: trip.title, d: trip.days.map((ids) => ids.map(pack)), p: trip.pool.map(pack), s: trip.date,
   });
   const bytes = encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
   return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-// 代碼 → { title, days, pool, places（只有自己加的地點）, lookup（每種類型要查的編號） }；看不懂就回傳 null
+// 代碼 → { title, date, days, pool, places（只有自己加的地點）, lookup（每種類型要查的編號） }；看不懂就回傳 null
 function tripFromCode(code) {
   if (typeof code !== 'string' || code.length > 20000) return null;
   let raw;
@@ -47,7 +49,9 @@ function tripFromCode(code) {
   const limits = tripLimits();
   const types = tripCodeTypes();
   const places = {};
-  const lookup = { ScenicSpot: [], Restaurant: [], Hotel: [] };
+  const lookup = {
+    ScenicSpot: [], Restaurant: [], Hotel: [], Activity: [],
+  };
   const seen = [];
   const unpack = (list) => (Array.isArray(list) ? list : []).map((entry) => {
     if (seen.length >= limits.places) return null;
@@ -75,14 +79,15 @@ function tripFromCode(code) {
   const pool = unpack(raw.p);
   if (!seen.length) return null;
   return {
-    title: typeof raw.t === 'string' ? raw.t : '', days, pool, places, lookup,
+    title: typeof raw.t === 'string' ? raw.t : '', date: raw.s, days, pool, places, lookup,
   };
 }
 
-// 用編號查地點。一種類型查一次（TDX 每分鐘只能查 5 次）；用 in 是因為一長串 or 會被 TDX 拒絕
+// 用編號查地點。一種類型查一次（TDX 每分鐘只能查 5 次）；用 in 是因為一長串 or 會被 TDX 拒絕。
+// 編號先排序，同一批地點不管順序怎麼換，都用得到之前的快取
 function tripLookup(resource, ids) {
   if (!ids.length) return Promise.resolve([]);
-  const filter = `${tdxResourceMap()[resource].id} in (${ids.map((id) => `'${id}'`).join(',')})`;
+  const filter = `${tdxResourceMap()[resource].id} in (${ids.slice().sort().map((id) => `'${id}'`).join(',')})`;
   return tdxGet(`https://tdx.transportdata.tw/api/basic/v2/Tourism/${resource}?%24filter=${encodeURIComponent(filter)}&%24top=${ids.length}&%24format=JSON`)
     .then((res) => res.data.map((item) => toView(resource, item)));
 }
