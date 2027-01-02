@@ -29,8 +29,10 @@ function tripToast(message, actionLabel, action) {
     toast = document.createElement('div');
     toast.className = 'trip-toast';
     toast.setAttribute('role', 'status');
-    document.body.appendChild(toast);
   }
+  // 視窗開著時要放進視窗裡，不然會被視窗蓋住
+  const parent = document.querySelector('dialog[open]') || document.body;
+  if (toast.parentNode !== parent) parent.appendChild(toast);
   clearTimeout(window.tripToastTimer);
   toast.innerHTML = `<span>${esc(message)}</span>${actionLabel ? `<button type="button">${esc(actionLabel)}</button>` : ''}`;
   toast.hidden = false;
@@ -87,7 +89,7 @@ function tripToggle(view) {
     return;
   }
   window.tripFresh = view.id;
-  tripUpdate((old) => tripAdd(old, view, old.target), `「${view.name}」加到${tripDayName(trip.target)}`);
+  tripUpdate((old) => tripAdd(old, view, old.target), trip.target < 0 ? `「${view.name}」加入行程了，還沒排哪一天` : `「${view.name}」加到${tripDayName(trip.target)}`);
 }
 
 // ------ 側欄
@@ -131,6 +133,7 @@ function renderTripSide() {
         ${trip.days.length < tripLimits().days ? '<button type="button" class="trip-more-day" data-trip-add-day>多一天</button>' : ''}
       </div>
       <div class="trip-side-list">${list}</div>
+      ${count ? '<a class="trip-side-go" href="trip.html">排順序、看地圖</a>' : ''}
     </div>`;
 
   const newList = side.querySelector('.trip-side-list');
@@ -157,13 +160,23 @@ function tripOpenSide(open) {
   side.querySelector('.trip-side-head i').textContent = open ? '收起' : '展開';
 }
 
+// 選單「我的行程」旁邊的數量
+function renderTripCount() {
+  const count = tripCount(tripLoad());
+  const badge = document.querySelector('[data-trip-count]');
+  badge.textContent = count;
+  badge.hidden = !count;
+}
+
 function initTripSide() {
+  renderTripCount();
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-trip-add]');
     if (add) tripToggle(window.detailViews[add.dataset.tripAdd]);
   });
   document.addEventListener('tripchange', () => {
     tripRefreshButtons();
+    renderTripCount();
     renderTripSide();
   });
   // 另一個分頁改了行程，這裡也跟著更新

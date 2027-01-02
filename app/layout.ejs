@@ -14,6 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;800&display=swap" rel="stylesheet">
+  <% if (current === 'trip') { %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <% } %>
   <link rel="stylesheet" href="./assets/style/all.css">
 </head>
 
@@ -24,8 +27,8 @@
     <div class="wrap">
       <a class="site-logo" href="index.html"><img src="./assets/images/logo.png" width="230" height="39" alt="漫遊台灣 Tai Roaming"></a>
       <nav class="site-nav" aria-label="主選單">
-        <% [['index', '首頁'], ['tours', '探索景點'], ['foods', '品嘗美食'], ['rooms', '舒適旅宿'], ['activities', '節慶活動']].forEach(function (item) { %>
-        <a href="<%- item[0] %>.html"<% if (item[0] === current) { %> aria-current="page"<% } %>><%- item[1] %></a>
+        <% [['index', '首頁'], ['tours', '探索景點'], ['foods', '品嘗美食'], ['rooms', '舒適旅宿'], ['activities', '節慶活動'], ['trip', '我的行程']].forEach(function (item) { %>
+        <a href="<%- item[0] %>.html"<% if (item[0] === current) { %> aria-current="page"<% } %>><%- item[1] %><% if (item[0] === 'trip') { %><span class="trip-count" data-trip-count hidden></span><% } %></a>
         <% }) %>
       </nav>
     </div>
@@ -56,6 +59,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/axios@1/dist/axios.min.js"></script>
+  <% if (current === 'trip') { %>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <% } %>
   <script src="./assets/js/vendors.js"></script>
   <script src="./assets/js/all.js"></script>
 </body>

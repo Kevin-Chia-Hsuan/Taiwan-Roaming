@@ -1,0 +1,52 @@
+---
+title: 我的行程｜漫遊台灣
+description: 把想去的景點、美食、旅宿排成每天的行程，在地圖上看順序和距離。
+layout: ./app/layout.ejs
+engine: ejs
+current: trip
+---
+
+<div class="trip-page" id="tripPage">
+  <div class="trip-panel">
+    <h1 class="visually-hidden">我的行程</h1>
+    <input class="trip-title" id="tripTitle" type="text" maxlength="30" aria-label="行程名稱">
+    <p class="trip-sum" id="tripSum"></p>
+    <div class="trip-tools">
+      <button type="button" class="trip-tool" id="tripAddDay">多加一天</button>
+      <button type="button" class="trip-text-button" id="tripClear">清空行程</button>
+    </div>
+    <div id="tripDays"></div>
+    <p class="trip-note">距離是地圖上的直線距離，實際路程會更長。營業時間與公休日請在出發前確認。</p>
+  </div>
+  <div class="trip-map-box">
+    <div id="tripMap"></div>
+    <div class="trip-map-tabs" id="tripMapTabs" role="group" aria-label="地圖顯示哪一天"></div>
+    <div class="trip-placing" id="tripPlacing" role="status" hidden><span></span><small>方向鍵移動地圖，按 Enter 放在十字的位置</small><button type="button">取消</button></div>
+  </div>
+</div>
+
+<dialog class="trip-dialog" id="tripDialog" aria-labelledby="tripDialogTitle">
+  <div class="trip-dialog-head">
+    <h2 id="tripDialogTitle"></h2>
+    <button type="button" class="trip-text-button" data-close>完成</button>
+  </div>
+  <form class="trip-search" id="tripSearch">
+    <div class="trip-search-type" role="group" aria-label="要找什麼">
+      <label><input type="radio" name="resource" value="ScenicSpot" checked><span>景點</span></label>
+      <label><input type="radio" name="resource" value="Restaurant"><span>美食</span></label>
+      <label><input type="radio" name="resource" value="Hotel"><span>旅宿</span></label>
+    </div>
+    <input name="q" type="search" maxlength="40" aria-label="名稱" placeholder="名稱，例如：赤崁樓">
+    <select name="city" data-cities aria-label="縣市"></select>
+    <button type="submit">搜尋</button>
+  </form>
+  <div class="trip-picks" id="tripPicks" aria-live="polite"></div>
+  <div class="trip-dialog-foot">
+    <button type="button" class="trip-more" id="tripOwn">找不到？自己加地點</button>
+    <form class="trip-own-form" id="tripOwnForm" hidden>
+      <label for="tripOwnName">幫這個地點取個名稱，下一步到地圖上點它的位置</label>
+      <input id="tripOwnName" name="name" type="text" maxlength="40" required placeholder="例如：阿嬤家" autocomplete="off">
+      <button type="submit">到地圖上點位置</button>
+    </form>
+  </div>
+</dialog>

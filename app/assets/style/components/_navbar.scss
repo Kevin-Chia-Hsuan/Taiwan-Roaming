@@ -1,4 +1,5 @@
 .site-header {
+  position: relative;
   border-bottom: 1px solid $line;
   .wrap {
     display: flex;
@@ -43,7 +44,29 @@
   .site-header:not(.page-index *) & [aria-current] {
     color: $brand;
   }
+  .trip-count {
+    display: inline-block;
+    min-width: 22px;
+    margin-left: 6px;
+    padding: 0 6px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+    background: $brand;
+    border-radius: 11px;
+    &[hidden] {
+      display: none;
+    }
+  }
   @include narrow {
+    // 六個選單放不下一行，「我的行程」放到 logo 右邊
+    a:last-child {
+      position: absolute;
+      top: 20px;
+      right: 18px;
+    }
     gap: 14px;
     width: 100%;
     overflow-x: auto;

@@ -1,0 +1,566 @@
+// 行程頁：左邊清單跟著頁面捲動，右邊地圖固定
+.trip-page {
+  display: grid;
+  grid-template-columns: minmax(430px, 560px) minmax(0, 1fr);
+  @media (max-width: 860px) {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+}
+.trip-panel {
+  padding: 32px 36px 72px;
+  @media (max-width: 860px) {
+    padding: 22px 18px 56px;
+  }
+}
+.trip-title {
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  &:hover {
+    border-color: $line;
+  }
+  @media (max-width: 860px) {
+    font-size: 26px;
+  }
+}
+.trip-sum,
+.trip-note {
+  color: $muted;
+}
+.trip-note {
+  margin-top: 32px;
+  font-size: 14px;
+}
+.trip-welcome {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: $tint;
+  border-radius: $radius;
+  a {
+    color: $brand;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.trip-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin-top: 16px;
+}
+.trip-tool {
+  min-height: 44px;
+  padding: 0 18px;
+  color: inherit;
+  font-weight: 700;
+  background: #fff;
+  border: 1.5px solid $line;
+  border-radius: $radius;
+  &:hover:not(:disabled) {
+    color: $brand;
+    border-color: $brand;
+  }
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+.trip-text-button {
+  min-height: 36px;
+  padding: 0;
+  color: $brand;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  &.is-quiet {
+    color: $muted;
+    font-weight: 400;
+  }
+}
+.trip-more {
+  width: 100%;
+  min-height: 46px;
+  color: $brand;
+  font-weight: 700;
+  background: none;
+  border: 1.5px dashed #a9bbb2;
+  border-radius: $radius;
+  &:hover {
+    background: $tint;
+    border-color: $brand;
+  }
+}
+
+// 每一天
+.trip-day {
+  margin-top: 36px;
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  > .trip-more {
+    margin-top: 10px;
+  }
+  &.is-over {
+    background: $tint;
+  }
+}
+.trip-day-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--trip);
+  h2 {
+    font-weight: 800;
+    font-size: 23px;
+    line-height: 1.35;
+  }
+  p {
+    color: $muted;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+.trip-day-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  justify-content: flex-end;
+}
+.trip-pool-empty {
+  padding: 14px 0;
+  color: $muted;
+}
+.trip-stop {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  background: #fff;
+  cursor: grab;
+  transition: background 0.3s;
+  .trip-dot {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+  .photo {
+    flex: none;
+    width: 72px;
+    height: 56px;
+  }
+  .photo-empty {
+    display: none;
+  }
+  &.is-hot {
+    background: #fdf0cc;
+  }
+  &.is-drag {
+    opacity: 0.35;
+  }
+  &.is-over {
+    box-shadow: 0 -3px 0 var(--trip);
+  }
+  @media (max-width: 860px) {
+    gap: 10px;
+    cursor: default;
+    .photo {
+      display: none;
+    }
+  }
+}
+.trip-stop-text {
+  flex: 1;
+  min-width: 0;
+  h3 {
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  p {
+    color: $muted;
+    font-size: 14px;
+  }
+}
+.trip-stop-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  button {
+    width: 34px;
+    height: 44px;
+    color: $muted;
+    font-size: 17px;
+    background: none;
+    border: 0;
+    border-radius: $radius;
+    &:hover:not(:disabled) {
+      color: $brand;
+      background: $tint;
+    }
+    &:disabled {
+      opacity: 0.25;
+    }
+  }
+  select {
+    width: 84px;
+    height: 38px;
+    padding: 0 4px;
+    color: inherit;
+    font-size: 14px;
+    background: #fff;
+    border: 1px solid $line;
+    border-radius: $radius;
+  }
+}
+.trip-leg {
+  margin-left: 14px;
+  padding: 2px 0 2px 29px;
+  color: $muted;
+  font-size: 14px;
+  border-left: 2px dotted var(--trip);
+}
+
+// 地圖
+.trip-map-box {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  @media (max-width: 860px) {
+    z-index: 5;
+    height: 38vh;
+  }
+}
+#tripMap {
+  position: absolute;
+  inset: 0;
+  background: #e8eeea;
+  font-family: inherit;
+  .leaflet-tile-pane {
+    filter: saturate(0.55) brightness(1.04);
+  }
+  .leaflet-tooltip {
+    color: $ink;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  &.is-placing,
+  &.is-placing * {
+    cursor: crosshair !important;
+  }
+}
+#tripMap:focus-visible {
+  outline-offset: -3px;
+  &.is-placing::after {
+    content: '+';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 700;
+    color: $ink;
+    font-size: 44px;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+.trip-map-error {
+  padding: 90px 24px;
+  text-align: center;
+}
+.trip-map-tabs {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 56px;
+  z-index: 500;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% - 68px);
+  overflow-x: auto;
+  background: #fff;
+  border-radius: $radius;
+  box-shadow: 0 3px 14px rgba(#0b1f18, 0.2);
+  scrollbar-width: none;
+  button {
+    flex: none;
+    min-height: 42px;
+    padding: 0 14px;
+    color: inherit;
+    font-size: 15px;
+    background: none;
+    border: 0;
+    &:hover {
+      background: $tint;
+    }
+    &[aria-pressed='true'] {
+      color: #fff;
+      font-weight: 700;
+      background: $deep;
+    }
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
+.trip-pin {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--trip);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(#000, 0.4);
+  transition: transform 0.2s;
+  &.is-hot {
+    transform: scale(1.35);
+  }
+}
+.trip-placing {
+  position: absolute;
+  top: 66px;
+  right: 12px;
+  left: 56px;
+  z-index: 600;
+  display: flex;
+  width: fit-content;
+  max-width: 440px;
+  padding: 12px 20px;
+  font-weight: 700;
+  background: #fff;
+  border-left: 5px solid $focus;
+  border-radius: $radius;
+  box-shadow: 0 6px 24px rgba(#000, 0.28);
+  &[hidden] {
+    display: none;
+  }
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  span {
+    overflow-wrap: anywhere;
+  }
+  // 鍵盤操作的說明，只在用鍵盤時出現
+  small {
+    display: none;
+    order: 1;
+    width: 100%;
+    color: $muted;
+    font-weight: 400;
+  }
+  #tripMap:focus-visible ~ & small {
+    display: block;
+  }
+  button {
+    color: $brand;
+    font-weight: 700;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+  }
+}
+
+// 加地點視窗
+.trip-dialog {
+  width: min(600px, calc(100vw - 24px));
+  height: min(720px, 88vh);
+  padding: 0;
+  color: inherit;
+  border: 0;
+  border-radius: $radius;
+  box-shadow: 0 20px 60px rgba(#000, 0.4);
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  &::backdrop {
+    background: rgba(#0b1f18, 0.6);
+  }
+}
+.trip-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 10px;
+  h2 {
+    font-weight: 800;
+    font-size: 22px;
+  }
+}
+.trip-search {
+  display: grid;
+  grid-template-columns: 1fr 150px auto;
+  gap: 10px;
+  padding: 0 24px 18px;
+  border-bottom: 1px solid $line;
+  input[type='search'],
+  select {
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    color: inherit;
+    background: #fff;
+    border: 1.5px solid $line;
+    border-radius: $radius;
+  }
+  > button {
+    padding: 0 22px;
+    color: #fff;
+    font-weight: 700;
+    background: $brand;
+    border: 0;
+    border-radius: $radius;
+    &:hover {
+      background: $brand-dark;
+    }
+  }
+  @include narrow {
+    grid-template-columns: 1fr auto;
+    input[type='search'] {
+      grid-column: 1 / -1;
+    }
+  }
+}
+.trip-search-type {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 22px;
+  label {
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  span {
+    display: block;
+    padding: 4px 0;
+    color: $muted;
+    border-bottom: 3px solid transparent;
+  }
+  :checked + span {
+    color: $brand;
+    font-weight: 700;
+    border-color: $brand;
+  }
+  :focus-visible + span {
+    outline: 3px solid $focus;
+    outline-offset: 2px;
+  }
+}
+.trip-picks {
+  flex: 1;
+  padding: 4px 24px 16px;
+  overflow-y: auto;
+  h3 {
+    margin: 16px 0 4px;
+    color: $muted;
+    font-weight: 700;
+    font-size: 15px;
+  }
+}
+.trip-picks-note {
+  padding: 28px 0;
+  color: $muted;
+  text-align: center;
+}
+.trip-pick {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid $line;
+  .photo {
+    width: 64px;
+    height: 48px;
+  }
+  b {
+    display: block;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  small {
+    color: $muted;
+    font-size: 14px;
+  }
+  em {
+    color: $brand;
+    font-weight: 700;
+    font-style: normal;
+  }
+  &:hover:not(:disabled) b {
+    color: $brand;
+  }
+  &:disabled em {
+    color: $muted;
+    font-weight: 400;
+  }
+}
+.trip-dialog-foot {
+  padding: 12px 24px 18px;
+  border-top: 1px solid $line;
+}
+.trip-own-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 10px;
+  &[hidden] {
+    display: none;
+  }
+  label {
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+  input {
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    color: inherit;
+    background: #fff;
+    border: 1.5px solid $line;
+    border-radius: $radius;
+  }
+  button {
+    min-height: 46px;
+    padding: 0 18px;
+    color: #fff;
+    font-weight: 700;
+    background: $brand;
+    border: 0;
+    border-radius: $radius;
+    &:hover {
+      background: $brand-dark;
+    }
+  }
+  @include narrow {
+    grid-template-columns: 1fr;
+  }
+}
