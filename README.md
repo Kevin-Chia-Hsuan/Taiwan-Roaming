@@ -77,6 +77,7 @@ npx gulp
 
 ### 其他指令
 
+- `npm test`：行程資料與分享連結的自動測試（改 `tripStore.js`、`tripShare.js` 後要跑）
 - `npm run build`：正式版編譯（不會開啟瀏覽器），結果在 `dist`
 - `npx gulp clean`：清除 `dist` 資料夾
 
@@ -87,11 +88,24 @@ npx gulp
 - 首頁近期活動是即時資料：只放還沒結束的，排除長期項目（結束日在兩年以後）
 - 美食資料大多沒有照片，所以美食頁用文字卡片，預設先列臺南
 
+## 行程功能（2027-01 新增）
+
+在景點、美食、旅宿頁把地點加入行程，再到「我的行程」（`trip.html`）排每天的順序、看地圖、分享給朋友。不用登入。
+
+- **存放位置**：行程存在使用者自己的瀏覽器（localStorage），換裝置或清除瀏覽資料就不見；要帶走可以用分享連結
+- **上限**：7 天、50 個地點，寫在 `tripStore.js` 的 `tripLimits()`
+- **依距離排順序**：第一站不動、旅宿放最後，其餘排成直線總距離較短的順序。算的是直線距離，不是實際路程
+- **自己加地點**：TDX 沒有的地點，取名後在地圖上點位置
+- **分享連結**：行程放在網址的 `#` 後面，不會送到伺服器。TDX 的地點只放編號，打開時再查；自己加的地點會放名稱和座標，分享前會提醒。打開別人的連結只能看，另存後才會取代自己的行程
+- **地圖**：內政部國土測繪中心「臺灣通用電子地圖」，免金鑰；用 Leaflet 1.9.4 顯示，只有行程頁會載入
+- **活動不能加入行程**：活動有固定日期，行程目前只有「第幾天」
+
 ## TDX 觀光 API 注意事項
 
 - 使用的是「觀光資料庫」API：`https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/`，舊版 `api/basic/v2/Tourism` 已下架
 - 每把金鑰**每分鐘只能呼叫 5 次**，超過會回 429。前端會依 `retry-after` 自動等待重試
 - 單次查詢最多 500 筆
+- 用編號一次查多筆要寫 `AttractionID in ('…','…')`；用一長串 `or`，20 筆就會超過查詢長度限制
 - 美食（Restaurant）、旅宿（Hotel）不支援「有圖片」篩選（`Images/any()` 會回 500），改由前端自行篩選
 - 活動（Event）不支援日期篩選，但支援日期排序
 - 分類代碼依據交通部觀光署《觀光資料標準 V2.1》，對照表在 `tdxTranslator.js`
@@ -107,10 +121,15 @@ npx gulp
       - homePicks.js # 首頁推薦景點與旅宿的固定清單
       - listPage.js # 四個列表頁共用（搜尋、分頁、網址條件）
       - tours.js、foods.js、rooms.js、activities.js # 各列表頁自己的設定
+      - tripStore.js # 行程資料：加入、換天、排順序、存檔（有自動測試）
+      - tripShare.js # 分享連結的編碼、還原與查詢（有自動測試）
+      - tripSide.js # 列表頁的行程側欄、「加入行程」按鈕、畫面下方提示
+      - tripPage.js # 行程頁：清單、地圖、加地點、分享視窗
       - tdxClient.js # 呼叫 TDX 代理（排隊、429 重試、快取）
       - tdxTranslator.js # 舊版 API 網址與欄位 → 新版的翻譯層
     - style # 樣式放置處
   - index.html # 首頁 HTML
+  - trip.html # 我的行程
   - layout.ejs # Layout ejs
 - gulpfile.js # Gulp 原始碼
   - envOptions.js # Gulp 路徑變數
@@ -118,6 +137,7 @@ npx gulp
 - netlify # Netlify 相關
   - functions/tdx.mjs # TDX 代理（藏金鑰）
 - netlify.toml # Netlify 部署設定
+- tests # 自動測試（Node 內建測試工具，不用另外安裝）
 
 ### Gulp 注意事項
 
