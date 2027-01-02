@@ -9,9 +9,11 @@ current: trip
 <div class="trip-page" id="tripPage">
   <div class="trip-panel">
     <h1 class="visually-hidden">我的行程</h1>
+    <div class="trip-shared" id="tripShared" role="status" hidden></div>
     <input class="trip-title" id="tripTitle" type="text" maxlength="30" aria-label="行程名稱">
     <p class="trip-sum" id="tripSum"></p>
     <div class="trip-tools">
+      <button type="button" class="trip-tool is-main" id="tripShare">分享行程</button>
       <button type="button" class="trip-tool" id="tripAddDay">多加一天</button>
       <button type="button" class="trip-text-button" id="tripClear">清空行程</button>
     </div>
@@ -48,5 +50,21 @@ current: trip
       <input id="tripOwnName" name="name" type="text" maxlength="40" required placeholder="例如：阿嬤家" autocomplete="off">
       <button type="submit">到地圖上點位置</button>
     </form>
+  </div>
+</dialog>
+
+<dialog class="trip-dialog is-small" id="tripShareDialog" aria-labelledby="tripShareTitle">
+  <div class="trip-dialog-head">
+    <h2 id="tripShareTitle">分享行程</h2>
+    <button type="button" class="trip-text-button" data-close>完成</button>
+  </div>
+  <div class="trip-share-body">
+    <p>打開連結的人會看到這份行程，也可以存成自己的。</p>
+    <div class="trip-share-link">
+      <input type="text" id="tripShareLink" readonly aria-label="分享連結">
+      <button type="button" id="tripShareCopy">複製連結</button>
+    </div>
+    <p class="trip-share-own" id="tripShareOwn" hidden></p>
+    <p class="trip-share-note">之後再修改行程，已經分享出去的連結不會跟著變，要重新分享一次。</p>
   </div>
 </dialog>

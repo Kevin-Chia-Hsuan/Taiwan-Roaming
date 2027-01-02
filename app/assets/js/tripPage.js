@@ -1,4 +1,4 @@
-// 行程頁：每天的清單、地圖、加地點視窗、自己加地點
+// 行程頁：每天的清單、地圖、加地點視窗、自己加地點、分享與打開別人的行程
 
 /* global L */
 /* eslint-disable no-unused-vars */
@@ -19,34 +19,38 @@ function tripThumb(place) {
   return place.img ? `<div class="photo"><img src="${esc(place.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>` : '';
 }
 
-function tripStopHtml(trip, id, index, day, total) {
+// readOnly：看別人分享的行程時，只看不能改
+function tripStopHtml(trip, id, index, day, readOnly) {
   const place = trip.places[id];
   const name = esc(place.name);
+  const total = tripListOf(trip, day).length;
   const options = trip.days.map((ids, i) => i).concat(-1)
     .map((i) => `<option value="${i}"${i === day ? ' selected' : ''}>${tripDayName(i)}</option>`).join('');
-  return `<li class="trip-stop" draggable="true" data-id="${id}">
-    <span class="trip-dot">${day < 0 ? '' : index + 1}</span>
-    ${tripThumb(place)}
-    <div class="trip-stop-text"><h3>${name}</h3><p>${esc(tripTypeText(place))}</p></div>
-    <div class="trip-stop-tools">
+  const tools = `<div class="trip-stop-tools">
       <button type="button" data-shift="-1" aria-label="${name}往前移"${index === 0 ? ' disabled' : ''}>↑</button>
       <button type="button" data-shift="1" aria-label="${name}往後移"${index === total - 1 ? ' disabled' : ''}>↓</button>
       <select aria-label="把${name}移到">${options}<option value="remove">移除</option></select>
-    </div>
+    </div>`;
+  return `<li class="trip-stop" draggable="${!readOnly}" data-id="${id}">
+    <span class="trip-dot">${day < 0 ? '' : index + 1}</span>
+    ${tripThumb(place)}
+    <div class="trip-stop-text"><h3>${name}</h3><p>${esc(tripTypeText(place))}</p></div>
+    ${readOnly ? '' : tools}
   </li>`;
 }
 
-function tripDayHtml(trip, day) {
-  const ids = day < 0 ? trip.pool : trip.days[day];
+function tripDayHtml(trip, day, readOnly) {
+  const ids = tripListOf(trip, day);
+  if (readOnly && day < 0 && !ids.length) return '';
   const km = tripRouteKm(trip, ids);
   const stops = ids.map((id, i) => {
     const leg = day >= 0 && i > 0
       ? `<li class="trip-leg">${tripKmText(tripKm(trip.places[ids[i - 1]], trip.places[id]))}</li>` : '';
-    return leg + tripStopHtml(trip, id, i, day, ids.length);
+    return leg + tripStopHtml(trip, id, i, day, readOnly);
   }).join('');
-  let summary = '先收著，之後再決定哪一天去';
+  let summary = readOnly ? '還沒決定哪一天去' : '先收著，之後再決定哪一天去';
   if (day >= 0) summary = ids.length ? `${ids.length} 個地點${ids.length > 1 ? `，直線共 ${tripKmText(km)}` : ''}` : '還沒有地點';
-  const tools = day < 0 ? '' : `<div class="trip-day-tools">
+  const tools = day < 0 || readOnly ? '' : `<div class="trip-day-tools">
       ${ids.length > 2 ? '<button type="button" class="trip-text-button" data-sort>依距離排順序</button>' : ''}
       ${trip.days.length > 1 ? '<button type="button" class="trip-text-button is-quiet" data-remove-day>刪除這天</button>' : ''}
     </div>`;
@@ -54,7 +58,7 @@ function tripDayHtml(trip, day) {
     <div class="trip-day-head"><div><h2>${tripDayName(day)}</h2><p>${summary}</p></div>${tools}</div>
     ${ids.length ? `<ol>${stops}</ol>` : ''}
     ${day < 0 && !ids.length ? '<p class="trip-pool-empty">沒有待排的地點</p>' : ''}
-    ${day < 0 ? '' : `<button type="button" class="trip-more" data-add-to="${day}">加地點到${tripDayName(day)}</button>`}
+    ${day < 0 || readOnly ? '' : `<button type="button" class="trip-more" data-add-to="${day}">加地點到${tripDayName(day)}</button>`}
   </section>`;
 }
 
@@ -86,6 +90,11 @@ function initTripPage() {
   let searchNo = 0;
   let placingName = '';
   let dragId = null;
+  let shared = null; // 正在看別人分享的行程時：{ status, trip, missing }
+  let openNo = 0;
+
+  // 畫面上的行程：看別人的時候是別人的，否則是自己的
+  const shownTrip = () => (shared ? shared.trip || tripEmpty() : tripLoad());
 
   const stopOf = (id) => list.querySelector(`.trip-stop[data-id="${id}"]`);
 
@@ -160,16 +169,23 @@ function initTripPage() {
   // ------ 清單
 
   function render(forceFit) {
-    const trip = tripLoad();
+    const trip = shownTrip();
     const count = tripCount(trip);
     if (focusDay >= trip.days.length) focusDay = -1;
     if (document.activeElement !== $('#tripTitle')) $('#tripTitle').value = trip.title;
+    $('#tripTitle').readOnly = Boolean(shared);
+    $('.trip-tools').hidden = Boolean(shared);
+    $('#tripShare').hidden = !count;
+    renderShared();
     $('#tripSum').textContent = `${trip.days.length} 天，${count} 個地點`;
     $('#tripAddDay').disabled = trip.days.length >= tripLimits().days;
     $('#tripClear').hidden = !count;
     const days = trip.days.map((ids, day) => day);
-    const welcome = count ? '' : '<p class="trip-welcome">還沒有地點。按下面的按鈕搜尋，或到<a href="tours.html">探索景點</a>邊看照片邊加。</p>';
-    list.innerHTML = welcome + days.concat(-1).map((day) => tripDayHtml(trip, day)).join('');
+    const welcome = count || shared ? '' : '<p class="trip-welcome">還沒有地點。按下面的按鈕搜尋，或到<a href="tours.html">探索景點</a>邊看照片邊加。</p>';
+    const ready = !shared || shared.status === 'ready';
+    $('.trip-title').hidden = !ready;
+    $('#tripSum').hidden = !ready;
+    list.innerHTML = ready ? welcome + days.concat(-1).map((day) => tripDayHtml(trip, day, Boolean(shared))).join('') : '';
     $('#tripMapTabs').innerHTML = [-1].concat(days)
       .map((day) => `<button type="button" data-focus="${day}" aria-pressed="${day === focusDay}">${day < 0 ? '全部' : tripDayName(day)}</button>`).join('');
     renderMap(trip, forceFit);
@@ -215,7 +231,7 @@ function initTripPage() {
   // 拖曳：放在某個地點上就插在它前面，放在那天的空白處就排最後
   const clearDrag = () => list.querySelectorAll('.is-drag, .is-over').forEach((el) => el.classList.remove('is-drag', 'is-over'));
   list.addEventListener('dragstart', (e) => {
-    const stop = e.target.closest && e.target.closest('.trip-stop');
+    const stop = e.target.closest && e.target.closest('.trip-stop[draggable="true"]');
     if (!stop) return;
     dragId = stop.dataset.id;
     stop.classList.add('is-drag');
@@ -261,6 +277,7 @@ function initTripPage() {
   });
 
   $('#tripTitle').addEventListener('change', (e) => {
+    if (shared) return;
     tripUpdate((trip) => tripSet(trip, { title: e.target.value.trim() || tripEmpty().title }));
     e.target.value = tripLoad().title;
   });
@@ -406,9 +423,105 @@ function initTripPage() {
   $('#tripPlacing button').addEventListener('click', () => setPlacing(''));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && placingName) setPlacing(''); });
 
+  // ------ 分享
+
+  const shareDialog = $('#tripShareDialog');
+  $('#tripShare').addEventListener('click', () => {
+    const trip = tripLoad();
+    const own = Object.keys(trip.places).filter((id) => trip.places[id].resource === 'Own').length;
+    $('#tripShareLink').value = `${window.location.origin}${window.location.pathname}#trip=${tripToCode(trip)}`;
+    $('#tripShareCopy').textContent = '複製連結';
+    $('#tripShareOwn').hidden = !own;
+    $('#tripShareOwn').textContent = `裡面有 ${own} 個你自己加的地點，拿到連結的人會看到名稱和位置。有住家之類的地點，先移除再分享。`;
+    shareDialog.showModal();
+    $('#tripShareCopy').focus();
+  });
+  $('#tripShareCopy').addEventListener('click', () => {
+    const input = $('#tripShareLink');
+    const done = () => { $('#tripShareCopy').textContent = '已複製'; };
+    const manual = () => {
+      input.focus();
+      input.select();
+      tripToast('沒辦法自動複製，連結已經選起來了，請自己複製');
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, manual);
+    else manual();
+  });
+  $('#tripShareLink').addEventListener('focus', (e) => e.target.select());
+  shareDialog.addEventListener('click', (e) => {
+    if (e.target === shareDialog || e.target.closest('[data-close]')) shareDialog.close();
+  });
+
+  // ------ 打開別人分享的行程：另外顯示，不會動到自己的
+
+  function renderShared() {
+    const box = $('#tripShared');
+    box.hidden = !shared;
+    if (!shared) return;
+    const mine = '<button type="button" class="trip-text-button" data-mine>看我自己的行程</button>';
+    const html = {
+      loading: '<p><b>正在打開別人分享的行程…</b></p>',
+      broken: `<p><b>這個連結打不開</b><br>可能沒有複製完整，請對方再傳一次。</p>${mine}`,
+      error: `<p><b>行程資料暫時載入不了</b><br>可能是同時查詢的人太多，等一分鐘再試一次。</p><button type="button" class="trip-tool is-main" data-retry>再試一次</button>${mine}`,
+      ready: `<p><b>這是別人分享的行程</b><br>存成自己的才能修改。${shared.missing ? `<br>有 ${shared.missing} 個地點已經沒有資料，沒有列出來。` : ''}</p><button type="button" class="trip-tool is-main" data-save>存成我的行程</button>${mine}`,
+    }[shared.status];
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+
+  function leaveShared() {
+    openNo += 1;
+    shared = null;
+    focusDay = -1;
+    window.history.replaceState(null, '', window.location.pathname);
+    render(true);
+  }
+
+  function openFromUrl() {
+    const match = window.location.hash.match(/^#trip=(.*)$/);
+    if (!match) {
+      if (shared) leaveShared();
+      return;
+    }
+    openNo += 1;
+    const thisOpen = openNo;
+    [dialog, shareDialog].forEach((box) => { if (box.open) box.close(); });
+    setPlacing('');
+    focusDay = -1;
+    const code = tripFromCode(match[1]);
+    shared = { status: code ? 'loading' : 'broken' };
+    render(true);
+    if (!code) return;
+    tripLoadShared(code).then((result) => {
+      if (thisOpen !== openNo) return;
+      shared = { status: 'ready', ...result };
+      render(true);
+    }).catch((error) => {
+      console.error(error);
+      if (thisOpen !== openNo) return;
+      shared = { status: 'error' };
+      render(true);
+    });
+  }
+
+  $('#tripShared').addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    if ('retry' in button.dataset) openFromUrl();
+    if ('mine' in button.dataset) leaveShared();
+    if ('save' in button.dataset) {
+      const { trip } = shared;
+      const count = tripCount(tripLoad());
+      // eslint-disable-next-line no-alert
+      if (count && !window.confirm(`你自己的行程有 ${count} 個地點，會被這份取代。要繼續嗎？`)) return;
+      if (tripUpdate(() => trip, '已存成你的行程，可以開始修改')) leaveShared();
+    }
+  });
+  window.addEventListener('hashchange', openFromUrl);
+
   document.addEventListener('tripchange', () => render());
   initMap();
-  render(true);
+  if (/^#trip=/.test(window.location.hash)) openFromUrl();
+  else render(true);
 }
 
 initTripPage();

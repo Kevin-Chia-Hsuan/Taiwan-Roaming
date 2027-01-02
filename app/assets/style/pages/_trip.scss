@@ -74,6 +74,36 @@
   &:disabled {
     opacity: 0.45;
   }
+  &.is-main {
+    color: #fff;
+    background: $brand;
+    border-color: $brand;
+    &:hover {
+      color: #fff;
+      background: $brand-dark;
+    }
+  }
+}
+.trip-tools[hidden] {
+  display: none;
+}
+
+// 別人分享的行程
+.trip-shared {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  background: $tint;
+  border-radius: $radius;
+  &[hidden] {
+    display: none;
+  }
+  p {
+    width: 100%;
+  }
 }
 .trip-text-button {
   min-height: 36px;
@@ -563,4 +593,52 @@
   @include narrow {
     grid-template-columns: 1fr;
   }
+}
+
+// 分享視窗
+.trip-dialog.is-small {
+  height: fit-content;
+}
+.trip-share-body {
+  padding: 4px 24px 26px;
+}
+.trip-share-link {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    color: $muted;
+    text-overflow: ellipsis;
+    border: 1.5px solid $line;
+    border-radius: $radius;
+  }
+  button {
+    flex: none;
+    min-width: 112px;
+    color: #fff;
+    font-weight: 700;
+    background: $brand;
+    border: 0;
+    border-radius: $radius;
+    &:hover {
+      background: $brand-dark;
+    }
+  }
+}
+.trip-share-own {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: #fdf0cc;
+  border-radius: $radius;
+  &[hidden] {
+    display: none;
+  }
+}
+.trip-share-note {
+  color: $muted;
+  font-size: 15px;
 }
